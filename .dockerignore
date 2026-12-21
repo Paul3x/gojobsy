@@ -1,0 +1,31 @@
+# Files Docker must not see when building the image (the "build context").
+
+# Secrets: settings come from the environment at run time, never from the image
+.env
+.env.*
+!.env.example
+
+# Local data: lives in volumes, not in the image
+*.sqlite3
+images/
+ai_outsourced/saved_user_inputs.json*
+ai_outsourced/*.lock
+
+# Python caches and tool output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Version control, editors, OS
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker's own files (changing them shouldn't invalidate the code layer)
+Dockerfile
+.dockerignore
+docker-compose*.yml

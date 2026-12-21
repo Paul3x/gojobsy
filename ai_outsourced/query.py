@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_MODEL = 'gpt-6-luna'
 MAX_MATCHES = 3
 LABEL_SEPARATOR = ' : '
-DEFAULT_LOG_FILE = Path(__file__).resolve().parent / 'saved_user_inputs.jsonl'
+DEFAULT_LOG_FILE = Path(os.environ.get('AI_LOG_FILE') or Path(__file__).resolve().parent / 'saved_user_inputs.jsonl')
 LEGACY_LOG_FILE = Path(__file__).resolve().parent / 'saved_user_inputs.json'   # pre-JSONL format
 
 _log_lock = threading.Lock()
