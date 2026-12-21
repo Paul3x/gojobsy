@@ -9,6 +9,7 @@
 *.sqlite3
 images/
 backups/
+/data/
 ai_outsourced/saved_user_inputs.json*
 ai_outsourced/*.lock
 

@@ -1,0 +1,12 @@
+# Development only. "docker compose up" merges this file into docker-compose.yml automatically.
+# Production-style run without it:  docker compose -f docker-compose.yml up -d
+
+services:
+  web:
+    # Replace the image's Gunicorn CMD: runserver reloads when code changes and shows full errors
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      DJANGO_DEBUG: "True"
+    volumes:
+      # Live code from this folder instead of the copy baked into the image
+      - .:/app
