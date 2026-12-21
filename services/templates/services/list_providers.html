@@ -1,0 +1,59 @@
+{% extends 'gojobsy/base.html' %}
+{% load custom_filters %}
+
+{% block page_header %}
+    <h1>Find Local Service Providers</h1>
+    <p class="d-md-none">Find qualified local pros for any job.</p>
+    <p class="d-none d-md-block">Quickly find local service professionals with our search feature! Enter your criteria to browse qualified providers ready to assist you, whether you need electricians, cleaners, tutors, or more. Connect with local experts and get the help you need today!</p>
+    {% include './includes/search_bar.html' with use_zip=True use_distance=True %}
+{% endblock page_header %}
+
+{% block content %}
+
+
+<div>
+
+  {% if providers %}
+      {% for user, distance in providers %}
+        <div class="border rounded-3 p-3 mb-2 shadow-sm d-flex justify-content-between align-items-center gap-2">
+          <div>{% get_rated_name_tag_link_small user as name_tag %}{{ name_tag|safe }}</div>
+          <span class="text-muted small text-nowrap"><i class="fas fa-location-dot"></i> {{ distance|floatformat:1 }} {{ unit }}</span>
+        </div>
+      {% endfor %}
+  {% elif job_type_id|add:0 > 0 %}
+    {% if not use_zip or use_zip and zip_code %}
+      <br>
+      <p><b>No Service Providers Found</b></p>
+      <p>
+        We're sorry, but it looks like we currently do not have any service providers available in your area. We're actively working to expand our network and add more qualified professionals to assist you. Please check back soon!
+      </p>
+    {% endif %}
+  {% endif %}
+</div>
+
+
+<script>
+    // Update job types based on selected category
+    document.getElementById('category').addEventListener('change', function() {
+        const categoryId = this.value;
+        const jobTypeSelect = document.getElementById('job_type');
+        
+        // Clear existing job types
+        jobTypeSelect.innerHTML = '<option value="">Select a job type</option>';
+        
+        if (categoryId) {
+            fetch(`/services/get-job-types/?category_id=${categoryId}`)
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(jobType => {
+                        const option = document.createElement('option');
+                        option.value = jobType.id;
+                        option.textContent = jobType.name;
+                        jobTypeSelect.appendChild(option);
+                    });
+                });
+        }
+    });
+</script>
+
+{% endblock %}

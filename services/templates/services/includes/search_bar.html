@@ -1,0 +1,156 @@
+<!-- templates/includes/search_bar.html -->
+{% load static %}
+<link rel="stylesheet" href="{% static 'services/css/search_bar.css' %}?v=5">
+
+<div class="search-container">
+  <form method="get" class="search_form">
+    <span class="search-bar">
+      <!-- Search Job Category -->
+      <span class="search-field search-field-wide">
+        <span class="search-label">
+          <label for="category">Category</label>
+        </span>
+        <span class="search-category">
+          <select name="category" id="category">
+            <option value="">Select a category</option>
+            {% for category in categories %}
+              <option value="{{ category.id }}" {% if category.id == category_id|add:0 %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+          </select>
+        </span>
+      </span>
+
+      <!-- Search Job Type -->
+      <span class="search-field search-field-wide">
+        <span class="search-label">
+          <label for="job_type">Job type</label>
+        </span>
+
+        <span class="search-category">
+          <select name="job_type" id="job_type">
+            <option value="">Select a job type</option>
+            {% for job_type in job_types %}
+              <option value="{{ job_type.id }}" {% if job_type.id == job_type_id|add:0 %}selected{% endif %}>{{ job_type.name }}</option>
+            {% endfor %}
+          </select>
+        </span>
+      </span>
+
+      <!-- Search Country + Zip Code -->
+      {% if use_zip %} 
+      <span class="search-field search-field-wide">
+        <span class="search-label">
+          <label for="country">Country</label>
+        </span>
+        <span class="search-category">
+          <select name="country" id="country">
+            {% for code, name in country_options %}
+              <option value="{{ code }}" {% if code == country %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </span>
+      </span>
+      <span class="search-field">
+        <span class="search-label">
+          <label for="zip_code">Postal code</label>
+        </span>
+        <span class="search-location">
+          <input type="text" name="zip_code" id="zip_code" placeholder="Postal code" {% if zip_code%}value="{{ zip_code }}"{% endif %} required>
+        </span>
+      </span>
+      {% endif %}
+
+      <!-- Search Distance -->
+      {% if use_distance %}
+      <span class="search-field search-field-wide">
+        <span class="search-label">
+          <label for="distance">Within</label>
+        </span>
+        <span class="search-distance">
+          <select name="distance" id="distance">
+            {% for option in distance_options %}
+              <option value="{{ option }}" {% if option == distance %}selected{% endif %}>{{ option }} {{ unit }}</option>
+            {% endfor %}
+          </select>
+        </span>
+      </span>
+      {% endif %}
+
+      <!-- Search Start Date -->
+      {% if use_date_after %}
+      <span class="search-field">
+        <span class="search-label">
+          <label for="start_date">Jobs after</label>
+        </span>
+        <span class="search-date">
+          <span class="search-date-prefix" aria-hidden="true">After</span>
+          <input type="date" id="start_date" name="start_date" value="{{ request.GET.start_date }}">
+        </span>
+      </span>
+      {% endif %}
+
+      <!-- Search End Date -->
+      {% if use_date_before %}
+      <span class="search-field">
+        <span class="search-label">
+          <label for="end_date">Jobs before</label>
+        </span>
+        <span class="search-date">
+          <span class="search-date-prefix" aria-hidden="true">Before</span>
+          <input type="date" id="end_date" name="end_date" value="{{ request.GET.end_date }}">
+        </span>
+      </span>
+      {% endif %}
+
+
+      <!-- Search Submit Button -->
+      <span class="search-field search-submit">
+        <span class="search-label"> </span>
+        <span class="search-button-container">
+          <input type="hidden" name="action" value="submit" />
+          {% if button_text %}
+          <button type="submit" class="text-btn">{{button_text}}</button>
+          {%else%}
+          <button type="submit" class="search-btn" aria-label="Search"><i class="fas fa-search"></i><span class="search-btn-text">Search</span></button>
+          {% endif %}
+        </span>
+      </span>
+    </span>
+  </form>
+</div>
+
+  
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const categorySelect = document.getElementById("category");
+    const jobTypeSelect = document.getElementById("job_type");
+
+    // Function to add or remove the highlight class
+    function highlightDropdown(dropdown, shouldHighlight) {
+      if (shouldHighlight) {
+        dropdown.classList.add("highlight");
+      } else {
+        dropdown.classList.remove("highlight");
+      }
+    }
+
+    // Initial highlighting check
+    highlightDropdown(categorySelect, categorySelect.value === "");
+    highlightDropdown(jobTypeSelect, jobTypeSelect.value === "" && categorySelect.value !== "");
+
+    // Event listener for category selection
+    categorySelect.addEventListener("change", function() {
+      // Highlight category if nothing selected
+      highlightDropdown(categorySelect, categorySelect.value === "");
+
+      // Highlight job type if category is selected but no job type is selected
+      highlightDropdown(jobTypeSelect, jobTypeSelect.value === "" && categorySelect.value !== "");
+    });
+
+    // Event listener for job type selection
+    jobTypeSelect.addEventListener("change", function() {
+      // Remove highlight from job type once a selection is made
+      highlightDropdown(jobTypeSelect, jobTypeSelect.value === "");
+    });
+  });
+</script>

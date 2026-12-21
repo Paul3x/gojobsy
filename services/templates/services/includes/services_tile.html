@@ -1,0 +1,71 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'services/css/styles.css' %}?v=3">
+
+<div class="categories-container">
+    {% for data in services %}
+      <div class="category-block ">
+        <div class="category-header" onclick="toggleCategory('{{ forloop.counter }}')">
+          <label class="category-label" title="{{ data.category.description }}">
+            <h3>{{ data.category }}</h3>
+          </label>
+        </div>
+        <div class="table-responsive {% if is_editable %}{% if data.category in expanded_categories %}expanded{% else %}collapsed{% endif %}{% else %}expanded{% endif %}" id="category-{{ forloop.counter }}">
+          <table class="table">
+            <tbody>
+              {% for job_type in data.job_types %}
+                <tr>
+                  <td class="job-type 
+                              {% if is_editable %}editable-job-type{% else %}non-editable-job-type{% endif %} 
+                              {% if job_type in selected_jobs %}selected{% else %}unselected{% endif %}"
+                      onclick="{% if is_editable %}toggleSelection(this, '{{ job_type.id }}'){% else %}event.stopPropagation();{% endif %}" 
+                      data-job-name="{{ job_type.name }}">
+                      <label class="job-label 
+                        {% if job_type in selected_jobs %}selected{% else %}unselected{% endif %}"
+                        onclick="{% if is_editable %}toggleSelection(this, '{{ job_type.id }}'){% else %}event.stopPropagation();{% endif %}" 
+                        title="{{ job_type.description }}">
+                          <input type="checkbox" name="job_types" value="{{ job_type.id }}"
+                                id="job-type-{{ job_type.id }}"
+                                {% if job_type in selected_jobs %}checked{% endif %}>
+                          {{ job_type.name }}
+                      </label>
+                  </td>      
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+</div>
+
+<script>
+  function toggleCategory(id) {
+    const tableSection = document.getElementById('category-' + id);
+    tableSection.classList.toggle('collapsed');
+    tableSection.classList.toggle('expanded');
+
+    const categoryBlock = tableSection.parentElement;
+    categoryBlock.classList.toggle('collapsed');
+    categoryBlock.classList.toggle('expanded');
+  }
+
+  function toggleSelection(element, jobId) {
+    // Get the checkbox corresponding to the clicked job type
+    const checkbox = document.getElementById('job-type-' + jobId);
+    const labelElement = checkbox.parentElement; // Get the <label> element
+    const tdElement = labelElement.parentElement; // Get the <td> element
+
+    if (checkbox) {
+      // Toggle the checkbox checked state
+      checkbox.checked = !checkbox.checked;
+
+      // Apply selected/unselected classes to both elements
+      tdElement.classList.toggle('selected', checkbox.checked);
+      tdElement.classList.toggle('unselected', !checkbox.checked);
+      labelElement.classList.toggle('selected', checkbox.checked);
+      labelElement.classList.toggle('unselected', !checkbox.checked);
+
+    }
+  }
+
+</script>

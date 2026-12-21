@@ -1,0 +1,25 @@
+{% extends 'gojobsy/base.html' %}
+{% load custom_filters %}
+
+{% block page_header %}
+  <h1>Conversations</h1>
+{% endblock page_header %}
+
+{% block content %}
+
+  <ul class="list-group border-bottom pb-2 mb-4">
+    {% for data in conversation_data %}
+      <li class="list-group-item border-0 d-flex flex-wrap align-items-center gap-2{% if data.has_unread_messages %} fw-bold{% endif %}">
+        <a href="{% url 'chat:conversation' data.conversation.id %}" class="flex-grow-1" style="min-width: 0;">
+          {% for user in data.other_users %}
+            {{ user|get_name_tag_small|safe }}
+          {% endfor %}
+        </a>
+        <span class="small text-muted text-nowrap ms-auto">{{ data.conversation.last_updated|date:"M j, Y g:i a" }}</span>
+      </li>
+    {% empty %}
+      <li class="list-group border-0">No messages have been sent yet.</li>  
+    {% endfor %}
+  </ul>
+
+{% endblock content %}

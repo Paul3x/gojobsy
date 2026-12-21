@@ -1,0 +1,17 @@
+  {% for address in address_book %}
+    <li id="address-{{ address.id }}" class="nav-item">
+      {% if address == user.address %}
+        <strong>{{ address.name }} - {{ address }}</strong>
+      {% else %}
+        {{ address.name }} - {{ address }}
+        <a href="{% url 'accounts:set_primary_address' address.id %}" 
+           data-address-id="{{ address.id }}" 
+           class="set-primary">Set as Primary</a> |
+        <a href="{% url 'accounts:delete_address' address.id %}" 
+           data-address-id="{{ address.id }}" 
+           class="delete-address">Delete</a>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li>No addresses in your address book.</li>
+  {% endfor %}

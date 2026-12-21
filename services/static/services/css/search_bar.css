@@ -1,0 +1,166 @@
+/* Search bar (services/includes/search_bar.html) */
+
+
+    
+  .search-bar {
+      font-size: 16px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      width: min-content;
+      height: 48px;
+      border: 1px solid #dedede;
+      border-radius: 24px;
+      box-shadow: 0px 0px 8px 2px #ccd1d6;
+      flex-wrap: wrap; /* Enable wrapping */
+      width: auto; /* Allow it to take the full width of the container */
+      height: auto; /* Auto height to allow wrapping */
+      background-color: var(--gj-surface-alt);
+  }
+
+  .search-bar:first-child {
+      padding-left: 10px; 
+  }
+  
+  .search-field {
+      padding: 5px;
+      font-size: 16px;
+      white-space: nowrap;
+      box-sizing: border-box;
+      text-align: center;
+      width: min-content;
+      vertical-align: sub;
+      border: none;
+      outline: none;
+  }
+  
+  .search-label {
+      display: none;
+  }
+  
+  .search-category {
+      white-space: nowrap;
+      box-sizing: border-box;
+      text-align: center;
+  }
+  
+  /* Input and select styling */
+  .search-field input[type="text"],
+  .search-field input[type="date"],
+  .search-field select {
+    border: none;
+    padding: 10px;
+    background-color: #fafafa;
+    border-radius: 8px;
+    font-size: 0.9em;
+  }
+
+  .search-field select {
+    vertical-align: middle; /* Ensure vertical alignment */
+    box-sizing: border-box; /* Maintain proper sizing */  
+  }
+  
+  .search-field input[type="text"] {
+      width: 75px; /* Limit width for zip code field */
+      outline: none; /* Ensure no outline on focus */
+  }
+  
+  .search-field input[type="date"] {
+    width: 122px;
+  }
+  
+  .search-button-container {
+    padding-right: 7px;  
+  }
+  
+  form .search-btn {
+      border: none;
+      background-color: var(--gj-primary);
+      color: white;
+      cursor: pointer;
+      padding: 11px;
+      border-radius: 50%;
+      display: inline-flex;
+      justify-content: center; /* Center content horizontally */
+      align-items: center; /* Center content vertically */
+  }
+  
+  form .text-btn {
+    border: none;
+    background-color: var(--gj-primary);
+    color: white;
+    cursor: pointer;
+    padding: 11px;
+    border-radius: 25%;
+    display: inline-flex;
+    justify-content: center; /* Center content horizontally */
+    align-items: center; /* Center content vertically */
+  }
+
+  form .text-btn:hover {
+    background-color: var(--gj-primary-dark);
+    color: white;
+  }
+
+  form .search-btn:hover {
+    background-color: var(--gj-primary-dark);
+    color: white;
+  }
+
+  form .search-btn i {
+      font-size: 1rem; /* Adjust icon size as needed */
+  }
+
+  /* highlight an incomplete input */
+  .highlight {
+    border: 2px solid #ffff00 !important; 
+    background-color: #ffffff !important; 
+    color: #333 !important; /* Text color for readability */
+  }
+
+  .search-bar .search-field:last-child {
+    margin-left: auto; /* Pushes the element to the right */
+    display: inline-block; /* Ensures the element respects float */
+    float: right; /* Floats the element to the right */
+  }
+
+  /* Labels: visually hidden, still read by screen readers */
+  .search-label {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .search-field input[type="text"] { width: 110px; }
+  .search-btn-text { display: none; }
+
+  /* Date filters: "After [date]" / "Before [date]" */
+  .search-date { display: inline-flex; align-items: center; background-color: #fafafa; border-radius: 8px; }
+  .search-date-prefix { font-size: 0.8em; color: #6c757d; padding-left: 10px; }
+  .search-field .search-date input[type="date"] { padding-left: 6px; }
+
+  /* Phones: two-column card */
+  @media (max-width: 767.98px) {
+    .search-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      white-space: normal;
+    }
+    .search-bar:first-child { padding-left: 12px; }
+    .search-field { width: auto; padding: 0; min-width: 0; text-align: left; }
+    .search-field-wide { grid-column: 1 / -1; }
+    .search-category, .search-location, .search-distance, .search-button-container { display: block; }
+    .search-date { display: flex; }
+    .search-field select,
+    .search-field input[type="text"],
+    .search-field input[type="date"] { width: 100%; min-width: 0; padding: 10px 8px; }
+    .search-bar .search-field.search-submit { grid-column: 1 / -1; margin-left: 0; float: none; }
+    .search-button-container { padding-right: 0; }
+    form .search-btn, form .text-btn { width: 100%; border-radius: 8px; gap: 8px; }
+    .search-btn-text { display: inline; }
+  }

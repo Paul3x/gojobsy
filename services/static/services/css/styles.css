@@ -1,0 +1,86 @@
+/* Services: category tiles and the My Job Requests table. Scoped to services classes. */
+
+
+/* ---- Category tiles ---- */
+.categories-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  align-items: start;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.category-block {
+  overflow: hidden;
+  border: 1px solid var(--gj-border);
+  border-radius: var(--gj-radius);
+  box-shadow: var(--gj-shadow-sm);
+  transition: all 0.3s ease;
+}
+
+.category-header {
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--gj-text);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.category-header:hover { color: var(--gj-primary-dark); }
+.category-header h3 { margin: 0; }
+.category-label { padding: 0; }
+
+/* Tiles sit inside the edit profile form: skip .gj-form label spacing */
+.category-block .category-label,
+.category-block .job-label { display: inline; margin: 0; font-weight: inherit; }
+
+.category-block .table { margin-bottom: 0; }
+.category-block .table-responsive {
+  max-height: 1000px;                 /* animates to 0 when collapsed */
+  margin-bottom: 0;
+  padding: 1rem;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+.category-block .table-responsive.collapsed { max-height: 0; padding: 0; }
+.category-block .table-responsive input[type="checkbox"] { display: none; }
+
+.job-type {
+  padding: 0.5rem;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.job-type:hover { background-color: #e8e8e8; cursor: pointer; }
+.job-type.selected {
+  font-weight: bold;
+  color: var(--gj-primary-dark);
+  background-color: var(--gj-primary-soft);
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.3);
+}
+.job-type.unselected { font-weight: normal; background-color: transparent; }
+.job-type .job-label { padding: 0; background-color: transparent; }
+.job-type .job-label.selected { font-weight: bold; color: var(--gj-primary-dark); }
+.job-type .job-label.unselected { font-weight: normal; }
+
+.editable-job-type { cursor: pointer; }
+.editable-job-type:hover { background-color: var(--gj-hover); }
+.non-editable-job-type { cursor: default; }
+
+
+/* ---- My Job Requests ---- */
+.job_request {
+  width: 100%;
+  margin-bottom: 20px;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  border: 1px solid var(--gj-border);
+  border-radius: var(--gj-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.job_request thead { background-color: #f2f2f2; color: var(--gj-text); }
+.job_request th { padding: 10px; text-align: left; }
+.job_request th:last-child { text-align: right; }
+.job_request tbody { background-color: #fff; }
+.job_request tbody tr:hover { background-color: var(--gj-surface); }
+.job_request td { display: flex; align-items: center; }

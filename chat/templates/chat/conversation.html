@@ -1,0 +1,103 @@
+{% extends 'gojobsy/base.html' %}
+{% load custom_filters %}
+
+{% block page_header %}
+<div style="display: flex; align-items: center; gap: 20px;">
+  <div style="flex-grow: 1;">
+    <h1 style="display: flex; align-items: center; gap: 10px;">
+      {% for user in other_users %}
+        {% get_name_tag_link_small user as name_tag %}{{ name_tag|safe }}
+      {% endfor %}
+    </h1>
+  </div>
+  <div>
+    <button onclick="goBack()" class="btn btn-secondary" style="margin-right: 10px;">Back</button>
+  </div>
+</div>
+
+{% endblock page_header %}
+
+{% block content %}
+
+  <!-- Form to send a new message -->
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="message">Your message:</label>
+      <textarea id="message" name="message" class="form-control" rows="3" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary" style="margin-bottom: 5px;">Send</button>
+  </form>
+
+  {% for data in messages %}
+    {% if data.is_new_sender %}
+    <!-- Create a new message group header -->
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <h4 class="card-header">
+            {{ data.message.sender|get_pic_tag_small|safe }} {{ data.message.sender.username }} {{ data.message.date_added|date:'M d, Y H:i' }}
+          </h4>
+           <div class="card-body">
+    {% endif %}
+
+    <span style="display: inline;">
+      {% for user in data.readers %}
+        {{ user|get_pic_tag_tiny|safe }}
+      {% endfor %}
+      {% if data.is_unread %}
+          <b>{{ data.message.text }}</b><br><br>
+      {% else %}
+          {{ data.message.text }}<br><br>
+      {% endif %}
+    </span>
+  {% empty %}
+    <p>There are no messages yet.</p>  
+  {% endfor %}
+  
+  <script>
+    function goBack() {
+      // Retrieve the number of in-chat navigations from session storage
+      const navigationCount = parseInt(sessionStorage.getItem("chatNavigationCount")) || 0;
+      // console.log("Back button clicked.");
+      // console.log("Current navigation count:", navigationCount);
+  
+      if (navigationCount > 0) {
+        // Go back by the number of entries created during chat navigation
+        // console.log(`Navigating back by ${-navigationCount} steps.`);
+        window.history.go(-navigationCount);
+        
+        // Clear the navigation count from session storage after going back
+        sessionStorage.removeItem("chatNavigationCount");
+      } else {
+        // If no in-chat navigation, fallback to one step back
+        // console.log("No in-chat navigation count found, using window.history.back()");
+        window.history.back();
+      }
+    }
+  
+    // Run this script when the page loads
+    window.addEventListener('DOMContentLoaded', () => {
+      const referrer = document.referrer;
+      console.log("Page loaded. Referrer:", referrer);
+  
+      // Check if 'backUrl' is already set in sessionStorage
+      if (!sessionStorage.getItem("backUrl") && referrer && !referrer.includes('/chat/messages/')) {
+        // If coming from outside chat, set 'backUrl' and reset navigation count
+        // console.log("Setting backUrl and initializing chatNavigationCount.");
+        sessionStorage.setItem("backUrl", referrer);
+        sessionStorage.setItem("chatNavigationCount", 0);  // Start fresh on entry
+      } else if (sessionStorage.getItem("backUrl")) {
+        // Increment chat navigation count on each reload within the chat
+        const currentCount = parseInt(sessionStorage.getItem("chatNavigationCount")) || 0;
+        // console.log("Incrementing chatNavigationCount. Current count:", currentCount + 1);
+        sessionStorage.setItem("chatNavigationCount", currentCount + 1);
+      } else {
+        // console.log("backUrl not set or referrer is from chat, no action taken.");
+      }
+    });
+  </script>
+  
+  
+{% endblock content %}

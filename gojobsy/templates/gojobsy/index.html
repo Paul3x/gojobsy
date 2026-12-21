@@ -1,0 +1,50 @@
+{% extends 'gojobsy/base.html' %}
+
+{% block page_header %}
+  <div class="p-3 mb-4 bg-light border rounded-3">
+    <div class="container-fluid py-4">
+      <h1 class="display-4">Get the help you need.</h1>
+      <p class="lead">Find and connect with service providers in your area.</p>
+
+      <!-- Main action: ask in your own words (full width on phones, capped on desktop) -->
+      <form method="post" class="home-search my-4" style="max-width: 640px;">
+        {% csrf_token %}
+        {% if matches %}
+          <div class="mb-2">
+            {% if matches|length == 1 %}It sounds like you are looking for:{% else %}It sounds like you are looking for one of these:{% endif %}
+          </div>
+          <div class="d-grid gap-2">
+            {% for label in matches %}
+              <button type="submit" name="response" value="pick-{{ forloop.counter0 }}"
+                      class="btn btn-lg {% if forloop.first %}btn-success{% else %}btn-outline-success{% endif %}">{{ label }}</button>
+            {% endfor %}
+          </div>
+          <div class="d-flex flex-wrap gap-2 justify-content-end mt-3">
+            <button type="submit" name="response" value="no-retry" class="btn btn-outline-secondary">None of these, let me try again</button>
+            <button type="submit" name="response" value="no-proceed" class="btn btn-outline-secondary">Let me choose from a list</button>
+          </div>
+        {% else %}
+          <label for="{{ form.user_input.id_for_label }}" class="form-label fw-semibold">{{ form.user_input.label }}</label>
+          <div class="input-group">
+            {{ form.user_input }}
+            <button type="submit" name="response" value="query" class="btn btn-primary btn-lg">Find</button>
+          </div>
+          {{ form.user_input.errors }}
+          <a href="{% url 'services:list_service_providers' %}" class="d-inline-block mt-2">or browse all services</a>
+        {% endif %}
+      </form>
+
+      <p class="lead"><em>We are launching and our services are free!</em></p>
+
+      {% if not user.is_authenticated %}
+      <b>For Clients:</b>
+      <p>Create an account to unlock a world of convenience! By registering, you can easily message service providers, create job listings tailored to your needs and let the pros compete for you, receive more accurate distance results in your searches, and leave valuable reviews to help others make informed choices. Join us today and enhance your experience!</p>
+
+      <b>For Service Providers:</b>
+      <p>Sign up for free and take your services to the next level! As a registered service provider, you can browse customer job requests that match your skills, message users directly, and connect with potential clients effortlessly. Don’t miss out on this opportunity to grow your business—join us now!</p>
+
+        <a class="btn btn-primary btn-lg mt-1" href="{% url 'accounts:register' %}">Register &raquo;</a>
+      {% endif %}
+    </div>
+  </div>
+{% endblock page_header %}

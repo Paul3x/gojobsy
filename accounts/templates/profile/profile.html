@@ -1,0 +1,155 @@
+{% extends 'gojobsy/base.html' %}
+
+{% block page_header %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'accounts/css/ratings.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/css/profile.css' %}?v=2">
+
+<!-- Container for user details and buttons -->
+<div class="profile-header">
+    <!-- User info section -->
+    <div>
+      <div class="profile-identity">
+          <img src="{{ view_user.profile_image.url }}" class="profile-photo" alt="{{ view_user.first_name }}">
+
+          <div class="profile-name-block">
+            <h1 class="profile-name">{{ view_user.first_name }}</h1> 
+            <div class="rating profile-rating">
+                {% for star in stars %}
+                    <span class="star-rated {% if star == 2 %}filled{% endif %}{% if star == 1 %}half-filled{% endif %}">&#9733;</span>
+                {% endfor %}
+                <span class="profile-rating-value">{{ average_rating }}</span>
+                {% if view_user.email_verified %}
+                    <i class="fas fa-check-circle text-success flex-shrink-0" title="Email verified" aria-label="Email verified" role="img"></i>
+                {% else %}
+                    <i class="fas fa-question-circle text-secondary flex-shrink-0" title="Email not verified" aria-label="Email not verified" role="img"></i>
+                {% endif %}
+            </div>
+            {% if view_user != request.user and request.user.is_authenticated %}
+            <a href="{% url 'accounts:edit_review' view_user.username %}" class="btn btn-secondary flex-shrink-0">Rate</a>
+            {% endif %}
+          </div>
+      </div>
+    </div>
+    
+
+    <!-- Buttons section (back button left of gear, aligned right) -->
+    <div class="profile-actions">
+      {% if view_user != request.user %}
+        <a href="{% url 'chat:message_user' username=view_user.username %}" class="btn btn-primary flex-shrink-0">Message</a>
+      {% endif %}
+      {% if enable_back_button %}
+        <button onclick="goBack()" class="btn btn-secondary flex-shrink-0">Back</button>
+      {% endif %}
+      {% if view_user == request.user %}
+      <!-- Gear icon button with increased size and color adjustments -->
+          <a href="{% url 'accounts:edit_profile' %}" class="btn profile-settings-link" title="Edit profile" aria-label="Edit profile">
+            <i class="fas fa-cog"></i>
+          </a>
+      {% endif %}
+  </div>
+</div>
+
+{% endblock page_header %}
+
+{% block content %}
+
+<div class="gj-card">
+  <!-- Tabs for About, Services (providers only) and Reviews -->
+  <div class="tabs">
+    <button class="tab-button active-tab" onclick="showTab('about')" id="about-tab">About</button>
+    {% if view_user.is_pro %}
+    <button class="tab-button" onclick="showTab('services')" id="services-tab">Services</button>
+    {% endif %}
+    <button class="tab-button" onclick="showTab('reviews')" id="reviews-tab">Reviews</button>
+  </div>
+
+<!-- About Section (kept free for the intro, and later images/branding) -->
+  <div id="about" class="tab-content" style="display: block;">
+    <div>
+      <div class="introduction">{{ view_user.intro }}</div>
+    </div>
+  </div>
+
+<!-- Services Section: a provider's services, visible to everyone (seekers and other providers) -->
+  {% if view_user.is_pro %}
+  <div id="services" class="tab-content" style="display: none;">
+    {% if services %}
+      {% include 'services/includes/services_tile.html' with services=services %}
+    {% else %}
+      <p class="text-muted">No services listed yet.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+<!-- Reviews Section -->
+<section id="reviews" class="tab-content" style="display: none;"> <!-- Changed display to none as it's the second tab -->
+  <div class="review-grid">
+    {% for review in highlighted_reviews %}
+        {% include 'reviews/includes/review_tile.html' with review=review %}
+    {% endfor %}
+  </div>
+
+  {% if unhighlighted_reviews %}
+  <button class="btn btn-link" id="toggle-reviews">See All Reviews</button>
+
+  <div id="all-reviews" style="display: none;">
+    <div class="review-grid">
+      {% for review in unhighlighted_reviews %}
+        {% include 'reviews/includes/review_tile.html' with review=review %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+</div>
+
+<script>
+  function goBack() {
+      window.history.back();
+  }
+
+  document.getElementById("toggle-reviews").addEventListener("click", function() {
+    const allReviews = document.getElementById("all-reviews");
+    if (allReviews.style.display === "none") {
+      allReviews.style.display = "block";
+      this.innerText = "See Less Reviews";
+    } else {
+      allReviews.style.display = "none";
+      this.innerText = "See All Reviews";
+    }
+  });
+
+  function showTab(tabName) {
+    // Hide all tab contents
+    const tabs = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => tab.style.display = 'none'); // Hide all tabs
+
+    // Remove active class from all tab buttons
+    const tabButtons = document.querySelectorAll('.tab-button');
+    tabButtons.forEach(button => button.classList.remove('active-tab'));
+
+    // Show the selected tab content
+    document.getElementById(tabName).style.display = 'block'; // Show selected tab
+
+    // Set the clicked tab button as active
+    document.getElementById(`${tabName}-tab`).classList.add('active-tab');
+
+    // Keep the tab in the URL (e.g. #reviews) so it can be linked to and survives a refresh
+    history.replaceState(null, '', `#${tabName}`);
+  }
+
+  // Open the tab named in the URL hash, if it exists
+  function showTabFromHash() {
+    const tabName = window.location.hash.slice(1);
+    const button = tabName && document.getElementById(`${tabName}-tab`);
+    if (button && button.classList.contains('tab-button')) {
+      showTab(tabName);
+    }
+  }
+  showTabFromHash();
+  window.addEventListener('hashchange', showTabFromHash);
+</script>
+
+{% endblock content %}

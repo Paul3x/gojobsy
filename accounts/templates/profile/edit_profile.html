@@ -1,0 +1,267 @@
+{% extends 'gojobsy/base.html' %}
+
+{% block page_header %}
+<div class="header-container">
+    <img src="{{ user.profile_image.url }}" width="150" height="150">
+    <h1>Edit Profile</h1>
+    <div class="button-container">
+        <button type="button" class="btn btn-primary" onclick="submitProfileForm()">Save</button>
+        <a href="{% url 'accounts:profile' profile_name=user.username %}" class="btn btn-secondary btn-md">Cancel</a>
+    </div>
+</div>
+{% endblock page_header %}
+
+{% block content %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'accounts/css/ratings.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/css/profile.css' %}?v=2">
+
+<!-- Modal Message Box -->
+<div id="modal-message" class="tip-bubble">
+  <p id="modal-text"></p>
+  <label>
+      <input type="checkbox" id="do-not-show" checked>
+      Do not show this message again
+  </label>
+  <div class="mt-2 text-end">
+      <button onclick="closeModal()" class="btn btn-primary btn-sm">OK</button>
+  </div>
+</div>
+
+<ul class="list-group">
+    <form id="profile-form" method='post' enctype="multipart/form-data" class="gj-card gj-form gj-form--wide">
+        {% csrf_token %}
+        {{ pi_form.non_field_errors }}
+
+        <!-- Tabs for About, Reviews, Address, Services, and Transportation -->
+        <div class="tabs-container">
+            <div class="tabs">
+                <button type="button" class="tab-button active-tab" onclick="showTab('about')" id="about-tab">About</button>
+                <button type="button" class="tab-button" onclick="showTab('reviews')" id="reviews-tab">Reviews</button>
+                <button type="button" class="tab-button" onclick="showTab('address')" id="address-tab">Address Book</button>
+                <button type="button" class="tab-button" id="services-tab" onclick="showTab('services')" style="display: none;">Services</button>
+                <button type="button" class="tab-button" id="transportation-tab" onclick="showTab('transportation')" style="display: none;">Transportation</button>
+            </div>    
+        </div>
+
+        <!-- About Section -->
+        <div id="about" class="tab-content" style="display: block;">
+            <div>{{ p_form.as_div }}</div>
+            <p>
+                {% if user.email_verified %}
+                    Email: {{ user.email }} (Verified)
+                {% else %}
+                    Email: {{ user.email }} (Verify your email: <a href="{% url 'accounts:send_verification_email' %}">Click here</a>)
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Reviews Section -->
+        <div id="reviews" class="tab-content" style="display: none;">
+            Coming Soon: Select the reviews that you want to appear on top
+        </div>
+
+        <!-- Address Section -->
+        <div id="address" class="tab-content" style="display: none;">
+            {% include 'profile/includes/address_book.html' with user=user address_book=user.address_book.all %}
+        </div>
+
+        <!-- Services Section -->
+        <div id="services" class="tab-content" style="display: none;">
+            {{ pi_form.job_types.errors }}
+            {% if services %}
+                {% include 'services/includes/services_tile.html' with services=services selected_jobs=selected_jobs is_editable=True expanded_categories=expanded_categories %}
+            {% endif %}
+        </div>
+
+        <!-- Transportation Section -->
+        <div id="transportation" class="tab-content" style="display: none;">
+            <div>
+                <label for="id_needs_ride">{{ pi_form.needs_ride.label }}</label>
+                {{ pi_form.needs_ride }}
+                {{ pi_form.needs_ride.errors }}
+            </div>
+            <div>
+                <label for="id_can_provide_ride">{{ pi_form.can_provide_ride.label }}</label>
+                {{ pi_form.can_provide_ride }}
+                {{ pi_form.can_provide_ride.errors }}
+            </div>
+            <div>
+                <label for="id_vehicle_type">{{ pi_form.vehicle_type.label }}</label>
+                {{ pi_form.vehicle_type }}
+                {{ pi_form.vehicle_type.errors }}
+            </div>
+        </div>
+
+    </form>
+</ul>
+
+<script>
+
+    function submitProfileForm() {
+      // Use a more specific form selector, such as an ID
+      const form = document.getElementById('profile-form');
+      if (form && typeof form.submit === 'function') {
+          form.submit();
+      } else {
+          console.error('Form not found or submit method is overridden');
+      }
+    }
+
+    // Messages to display with associated element IDs
+    const messages = [
+        { id: "id_is_pro", text: "Select here to enable Professional mode, setting you as a service provider" },
+        { id: "address-tab", text: "Add at least one address in the Address Book section" }
+    ];
+
+    let currentMessageIndex = 0;
+
+    function loadModalMessage() {
+        // Check if any messages remain
+        if (currentMessageIndex >= messages.length) return;
+
+        const message = messages[currentMessageIndex];
+        const element = document.getElementById(message.id);
+
+        // If the message was previously dismissed, skip to the next
+        if (localStorage.getItem(`dismissed-${message.id}`)) {
+            currentMessageIndex++;
+            loadModalMessage();
+            return;
+        }
+
+        // Set message text
+        document.getElementById("modal-text").innerText = message.text;
+
+        // Position the modal to the right of the target element
+        if (element) {
+            const rect = element.getBoundingClientRect();
+            const modal = document.getElementById("modal-message");
+            const modalMargin = 0; // Space between the modal and the control
+            const scrollY = window.scrollY;
+
+            // Calculate the top position to align the modal vertically with the control
+            const topPosition = scrollY + rect.top + rect.height/2;
+
+            // Calculate the left position to place the modal to the right of the control
+            const leftPosition = rect.right + modalMargin - rect.width/2;
+
+            // Set the modal's position
+            modal.style.top = topPosition + "px";
+            modal.style.left = leftPosition + "px";
+            modal.style.display = "block";
+        }
+
+    }
+
+    function closeModal() {
+        const message = messages[currentMessageIndex];
+        const doNotShow = document.getElementById("do-not-show").checked;
+
+        if (doNotShow) {
+            localStorage.setItem(`dismissed-${message.id}`, "true");
+        }
+
+        document.getElementById("modal-message").style.display = "none";
+        currentMessageIndex++;
+        loadModalMessage(); // Load the next message
+    }
+
+    // Load the first modal message on page load
+    document.addEventListener("DOMContentLoaded", loadModalMessage);
+
+    function showTab(tabName) {
+        // Hide all tab contents
+        const tabs = document.querySelectorAll('.tab-content');
+        tabs.forEach(tab => tab.style.display = 'none'); // Hide all tabs
+
+        // Remove active class from all tab buttons
+        const tabButtons = document.querySelectorAll('.tab-button');
+        tabButtons.forEach(button => button.classList.remove('active-tab'));
+
+        // Show the selected tab content
+        document.getElementById(tabName).style.display = 'block'; // Show selected tab
+
+        // Set the clicked tab button as active
+        document.getElementById(`${tabName}-tab`).classList.add('active-tab');
+
+        // Keep the tab in the URL (e.g. #address) so it can be linked to and survives a refresh
+        history.replaceState(null, '', `#${tabName}`);
+    }
+
+    // Open the tab named in the URL hash, if it exists and is currently available
+    function showTabFromHash() {
+        const tabName = window.location.hash.slice(1);
+        const button = tabName && document.getElementById(`${tabName}-tab`);
+        if (button && button.classList.contains('tab-button') && button.style.display !== 'none') {
+            showTab(tabName);
+        }
+    }
+
+    // Function to toggle Services and Transportation tabs based on is_pro status
+    function toggleProTabs() {
+        const isProChecked = document.getElementById("id_is_pro").checked;
+        document.getElementById("services-tab").style.display = isProChecked ? "block" : "none";
+        document.getElementById("transportation-tab").style.display = isProChecked ? "block" : "none";
+        
+        // Automatically show the Services tab if is_pro is checked and it's currently active
+        if (isProChecked && document.getElementById("services").style.display === "block") {
+            showTab('services');
+        } else if (isProChecked && document.getElementById("transportation").style.display === "block") {
+            showTab('transportation');
+        }
+    }
+
+    // Initial setup
+    document.getElementById("id_is_pro").addEventListener("change", toggleProTabs);
+    toggleProTabs(); // Call on page load to set initial visibility
+    {% if active_tab %}
+    showTab('{{ active_tab }}');  // a save failed: open the tab with the error
+    {% else %}
+    showTabFromHash();
+    {% endif %}
+    window.addEventListener('hashchange', showTabFromHash);
+
+    // Toggle collapsible content
+    var coll = document.getElementsByClassName("collapsible");
+    for (let i = 0; i < coll.length; i++) {
+      coll[i].addEventListener("click", function() {
+        this.classList.toggle("active");
+        var content = this.nextElementSibling;
+        if (content.style.display === "block") {
+          content.style.display = "none";
+        } else {
+          content.style.display = "block";
+        }
+      });
+    }
+
+    // Disable fields based on Needs Ride selection
+    const needsRideCheckbox = document.getElementById("id_needs_ride");
+    const canProvideRideCheckbox = document.getElementById("id_can_provide_ride");
+    const vehicleTypeField = document.getElementById("id_vehicle_type");
+
+    function toggleTransportationFields() {
+      if (needsRideCheckbox.checked) {
+        canProvideRideCheckbox.checked = false; // Uncheck if needs ride is checked
+        canProvideRideCheckbox.disabled = true; // Disable "Can Provide Ride"
+        vehicleTypeField.value = ""; // Clear vehicle type
+        vehicleTypeField.disabled = true; // Disable vehicle type
+      } else if (!canProvideRideCheckbox.checked) {
+        canProvideRideCheckbox.disabled = false; // Enable if not needing a ride
+        vehicleTypeField.value = ""; // Clear vehicle type
+        vehicleTypeField.disabled = true; // Disable vehicle type
+      } else {
+        canProvideRideCheckbox.disabled = false; // Enable if not needing a ride
+        vehicleTypeField.disabled = false; // Enable vehicle type
+      }
+    }
+
+    // Initial setup
+    toggleTransportationFields();
+    needsRideCheckbox.addEventListener("change", toggleTransportationFields);
+    canProvideRideCheckbox.addEventListener("change", toggleTransportationFields);
+
+</script>
+
+{% endblock content %}

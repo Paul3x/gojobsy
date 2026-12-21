@@ -1,0 +1,89 @@
+<div id="popup-message" style="display: none; opacity: 1; position: fixed; top: 20%; left: 50%; transform: translateX(-50%); background-color: black; color: white; padding: 15px; border-radius: 5px; z-index: 1000;"></div>
+
+<div id="address-list"> 
+  <ul class="address-items">
+    {% include 'profile/includes/address_book_tile.html' with user=user address_book=user.address_book.all %} 
+  </ul>
+</div>
+<br>
+<a href="{% url 'locations:add_address' %}" class="btn btn-secondary btn-md">Add Address</a>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+      function attachEventListeners() {
+          // Set as Primary Address
+          document.querySelectorAll('.set-primary').forEach(link => {
+              link.addEventListener('click', function (e) {
+                  e.preventDefault();
+                  const addressId = this.getAttribute('data-address-id');
+  
+                  fetch(`/accounts/address_book/set_primary/${addressId}/`, {
+                      method: 'POST',
+                      headers: {
+                          'X-CSRFToken': '{{ csrf_token }}',
+                          'Content-Type': 'application/json'
+                      },
+                  })
+                  .then(response => response.json())
+                  .then(data => {
+                      if (data.success) {
+                          document.querySelector('#address-list .address-items').innerHTML = data.html;  // Only update inner items
+                          attachEventListeners();  // Re-attach event listeners
+                      }
+                      if (data.message) {
+                          showPopupMessage(data.message);  // Display popup message if available
+                      }
+                  });
+              });
+          });
+  
+          // Delete Address
+          document.querySelectorAll('.delete-address').forEach(link => {
+              link.addEventListener('click', function (e) {
+                  e.preventDefault();
+                  if (!confirm('Are you sure you want to delete this address?')) return;
+  
+                  const addressId = this.getAttribute('data-address-id');
+  
+                  fetch(`/accounts/address_book/delete_address/${addressId}/`, {
+                      method: 'POST',
+                      headers: {
+                          'X-CSRFToken': '{{ csrf_token }}',
+                          'Content-Type': 'application/json'
+                      },
+                  })
+                  .then(response => response.json())
+                  .then(data => {
+                      if (data.success) {
+                          document.querySelector('#address-list .address-items').innerHTML = data.html;  // Only update inner items
+                          attachEventListeners();  // Re-attach event listeners
+                      }
+                      if (data.message) {
+                          showPopupMessage(data.message);  // Display popup message if available
+                      }
+                  });
+              });
+          });
+      }
+  
+      // Function to show the popup message
+      function showPopupMessage(message) {
+          const popupMessage = document.getElementById('popup-message');
+          popupMessage.innerHTML = message;
+          popupMessage.style.display = 'block';
+          popupMessage.style.opacity = '1';
+  
+          // Hide the message after 3 seconds
+          setTimeout(() => {
+              popupMessage.style.opacity = '0';
+              setTimeout(() => {
+                  popupMessage.style.display = 'none';
+              }, 1000); // Wait for fade-out to complete
+          }, 3000); // Wait 3 seconds before fading out
+      }
+  
+      // Initial attachment of event listeners
+      attachEventListeners();
+  });
+</script>
+  

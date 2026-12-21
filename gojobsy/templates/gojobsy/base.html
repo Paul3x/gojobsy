@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoJobsy</title>
+
+  {% load django_bootstrap5 %}
+  {% load custom_filters %}
+  {% bootstrap_css %}
+  {% bootstrap_javascript %}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'gojobsy/css/site.css' %}?v=3">
+
+</head>
+<body>
+  <nav class="navbar navbar-expand-md navbar-light bg-light mb-4 border">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="{% url 'gojobsy:index' %}">
+          GoJobsy.com</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+        data-bs-target="#navbarCollapse" aria-controls="navbarCollapse"
+        aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarCollapse">
+        <ul class="navbar-nav me-auto mb-2 mb-md-0">
+          <li class="nav-item"><a class="nav-link" href="{% url 'services:list_service_providers' %}">Hire a Professional</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'services:list_my_requests' %}">Post Job Request</a></li>
+          {% if user.is_authenticated %}
+            {% if user.is_pro %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'services:list_job_requests' %}">Find Customers</a></li>
+            {% endif %}          
+            <li class="nav-item"><a class="nav-link" href="{% url 'chat:conversations' %}">
+                {% if total_unread_messages > 0 %}
+                  <b>Messages ({{total_unread_messages}})</b>
+                {% else %}
+                  Messages
+                {% endif %}
+              </a></li>
+          {% endif %}
+        </ul> <!-- End of links on left side of navbar -->
+
+        <!-- Account-related links -->
+        <ul class="navbar-nav ms-auto mb-2 mb-md-0">
+
+          {% if user.is_authenticated %}
+            <li class="nav-item">
+              <span class="navbar-text me-2"><a class="nav-link" href="{% url 'accounts:profile' profile_name=request.user.username %}">Hello, {{ request.user|get_name_tag_small|safe }}</a>
+                </span></li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'accounts:register' %}">
+                  Register</a></li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'accounts:login' %}">
+                  Log in</a></li>
+          {% endif %}
+
+        </ul> <!-- End of account-related links -->
+
+        {% if user.is_authenticated %}
+          <form action="{% url 'accounts:logout' %}" method='post' class="small-form">
+            {% csrf_token %}
+            <button name='submit' class='btn btn-outline-secondary btn-sm'>
+              Log out</button>
+          </form>
+        {% endif %}
+
+      </div> <!-- Closes collapsible parts of navbar -->
+
+    </div> <!-- Closes navbar's container -->
+  </nav> <!-- End of navbar -->
+
+  <main class="container">
+    {% if messages %}
+      <!-- Messages: inline alerts with a close button (links in them stay clickable) -->
+      <div class="site-messages">
+        {% for message in messages %}
+          <div class="alert alert-dismissible fade show {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success auto-dismiss{% elif message.tags == 'warning' %}alert-warning{% elif message.tags == 'info' %}alert-info{% else %}alert-secondary{% endif %}" role="alert">
+            {{ message|safe }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="pb-2 mb-2 border-bottom">
+      {% block page_header %}
+      {% endblock page_header %}
+    </div>
+
+    <div>
+      {% block content %}{% endblock content %}
+    </div>
+  </main>
+
+  <script>
+    // Success messages close themselves after 5s; errors, warnings and info stay until closed.
+    document.querySelectorAll('.alert.auto-dismiss').forEach(function (el) {
+      setTimeout(function () { bootstrap.Alert.getOrCreateInstance(el).close(); }, 5000);
+    });
+  </script>
+
+</body>
+</html>

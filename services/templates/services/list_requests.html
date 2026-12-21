@@ -1,0 +1,69 @@
+{% extends 'gojobsy/base.html' %}
+{% load custom_filters %}
+
+{% block page_header %}
+    <h1>Search Service Requests</h1>
+    <p class="d-md-none">Find job requests that match your skills.</p>
+    <p class="d-none d-md-block">Service professionals can search for job requests in this section! Browse through available opportunities that match your skills and expertise. This feature helps you find potential clients quickly and easily, whether you offer home repairs, tutoring, or other services. Start exploring job requests today and connect with those in need of your services!</p>
+    {% include './includes/search_bar.html' with use_zip=use_zip use_distance=use_distance use_date_after=True use_date_before=True %}
+{% endblock page_header %}
+
+{% block content %}
+{% if not user.providerinfo %}  
+  <a href="{% url 'accounts:edit_profile' %}#about">Become a Service Provider/Helper to browse Service Requests</a>
+{% else %}
+  
+  
+  {% for job_request, distance in job_requests %}
+    <!-- Compact job tile: the whole tile opens the job; the interest button works on its own -->
+    <div class="border rounded-3 px-3 py-2 mb-2 shadow-sm position-relative">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <a href="{% url 'services:view_job_request' job_request_id=job_request.id %}" class="stretched-link text-reset text-decoration-none fw-semibold"
+           style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ job_request.description }}</a>
+        <span class="text-muted small text-nowrap"><i class="fas fa-location-dot"></i> {{ distance|floatformat:1 }} {{ unit }}</span>
+      </div>
+      <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 small text-muted mt-1">
+        <span>{{ job_request.owner|get_pic_tag_small|safe }} {{ job_request.owner|short_name }}{% with rating=job_request.owner.average_rating %}{% if rating %} <span style="color: #f5b301;">&#9733;</span> {{ rating|floatformat:1 }}{% endif %}{% endwith %}</span>
+        {% if job_request.recurring %}<span><i class="fas fa-rotate"></i> {{ job_request.get_recurring_display }}</span>{% endif %}
+        {% if job_request.job_dates %}<span><i class="far fa-calendar"></i> {{ job_request.job_dates.0 }}{% if job_request.job_dates|length > 1 %} +{{ job_request.job_dates|length|add:"-1" }}{% endif %}</span>{% endif %}
+        {% if job_request.can_pick_up %}<span><i class="fas fa-car"></i> Pick-up within {{ job_request.can_pick_up_distance }} {{ job_request.distance_unit }}</span>
+        {% elif job_request.requires_on_job_transportation %}<span><i class="fas fa-truck-pickup"></i> Vehicle required</span>{% endif %}
+        <form method="post" class="ms-auto m-0 p-0 position-relative" style="z-index: 2;">
+          {% csrf_token %}
+          <input type="hidden" name="job_request_id" value="{{ job_request.id }}">
+          {% if job_request.id in flagged_requests %}
+            <button name="action" value="unflag" class="btn btn-sm btn-success py-0" aria-pressed="true" title="Click to withdraw your interest"><i class="fas fa-star"></i> Interested</button>
+          {% else %}
+            <button name="action" value="flag" class="btn btn-sm btn-outline-success py-0" aria-pressed="false" title="Let the requester know you're interested"><i class="far fa-star"></i> I'm interested</button>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    {% if job_type_id %}<p class="text-muted mt-3">No matching job requests nearby. Try a larger distance or different dates.</p>{% endif %}
+  {% endfor %}
+{% endif %}
+<script>
+  // Update job types based on selected category
+  document.getElementById('category').addEventListener('change', function() {
+    const categoryId = this.value;
+    const jobTypeSelect = document.getElementById('job_type');
+    
+    // Clear existing job types
+    jobTypeSelect.innerHTML = '<option value="">Select a job type</option>';
+    
+    if (categoryId) {
+        fetch(`/services/get-job-types/?category_id=${categoryId}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(jobType => {
+                    const option = document.createElement('option');
+                    option.value = jobType.id;
+                    option.textContent = jobType.name;
+                    jobTypeSelect.appendChild(option);
+                });
+            });
+    }
+  });
+</script>
+{% endblock %}

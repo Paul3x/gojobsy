@@ -1,0 +1,16 @@
+# GoJobsy dependencies: only the packages the code uses directly, pinned to the tested versions.
+# pip installs their own dependencies automatically.
+# Install:  python -m pip install -r requirements.txt
+
+Django==5.1.2
+django-bootstrap5==24.3      # {% bootstrap_css %}, {% bootstrap_form %}
+django-countries==7.6.1      # Address.country, search bar country list
+geopy==2.4.1                 # distances, postal code lookup (Nominatim)
+openai==1.52.0               # home page AI search
+httpx==0.27.2                # used by openai; 0.28+ breaks openai 1.52 ("unexpected keyword argument 'proxies'")
+pillow==11.0.0               # profile_image (ImageField)
+python-dotenv==1.2.4         # loads .env in settings.py
+requests==2.32.3             # OpenCage address lookup, ipinfo.io
+
+# Only when DB_ENGINE=mysql (not needed locally with SQLite):
+# mysqlclient

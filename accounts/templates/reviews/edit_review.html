@@ -1,0 +1,40 @@
+{% extends 'gojobsy/base.html' %}
+
+{% block content %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'accounts/css/ratings.css' %}?v=2">
+
+<form method="post" class="review-form">
+    {% csrf_token %}
+
+    <!-- Row 1: user name + star rating -->
+    <div class="review-form-row review-rating-row">
+        <h2 class="review-title">Review {{ rated_user.username }}</h2>
+        <div class="star-rating">
+            {% for i in "54321" %}
+                <input type="radio" id="star{{ i }}" name="score" value="{{ i }}" required style="display:none;" {% if review and review.score|stringformat:"d" == i %}checked{% endif %}>
+                <label for="star{{ i }}" class="star">★</label> <!-- Unicode star character -->
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Row 2: "Comment:" label with the comment box below it -->
+    <div class="review-form-row">
+        {{ form.comment.label_tag }}
+        {{ form.comment }}
+    </div>
+
+    <!-- Row 3: buttons -->
+    <div class="review-form-row review-actions">
+        <button type="submit" class="btn btn-primary">Submit Review</button>
+        <button type="button" onclick="goBack()" class="btn btn-secondary">Cancel</button>
+    </div>
+</form>
+
+<script>
+    function goBack() {
+        window.history.back();
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,123 @@
+.rating {
+    display: inline-block; /* Keeps the stars inline with the name */
+    margin-left: 10px; /* Adds some space between the name and stars */
+}
+
+.star-rated {
+    color: lightgray; /* Default color for empty stars */
+    font-size: 23px; /* Size of the stars */
+    margin-right: -3px; /* Adjust space to bring stars closer together */
+}
+.star-rated.filled {
+    color: gold; /* Color for filled stars */
+}
+.star-rated.half-filled {
+    color: gold; /* Color for the half star */
+    background: linear-gradient(to right, gold 50%, lightgray 50%); /* Gradient for half-filled star */
+    -webkit-background-clip: text; /* For Safari */
+    background-clip: text; /* Standard property */
+    -webkit-text-fill-color: transparent; /* For Safari */
+}
+
+
+.review-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Set a smaller min width for flexibility */
+    gap: 20px; /* Space between tiles */
+    margin: 0 auto; /* Center the grid */
+    width: 100%; /* Ensure it takes full width */
+}
+.review-tile {
+    border: 1px solid #ccc; /* Optional: Add border to review tiles */
+    padding: 15px; /* Optional: Add padding inside tiles */
+    border-radius: 5px; /* Optional: Rounded corners */
+    background-color: #fff; /* Optional: Background color */
+    transition: transform 0.2s, box-shadow 0.2s; /* Smooth hover effect */
+}
+
+.vote-button {
+    display: inline-block; /* Ensures the button can be hovered */
+    transition: transform 0.2s, box-shadow 0.2s; /* Smooth hover effect */
+    cursor: pointer; /* Pointer cursor on hover */
+}
+.vote-button:hover {
+    transform: scale(1.2); /* Enlarge the thumbs on hover */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* Add shadow on hover */
+}
+
+
+
+.star-rating {
+    direction: rtl; /* Change this to left-to-right */
+    display: inline-flex; /* Align stars inline */
+}
+.star-rating input {
+    display: none; /* Hide the radio buttons */
+}
+.star-rating label {
+    font-size: 30px; /* Size of the stars */
+    color: lightgray; /* Default color for unselected stars */
+    cursor: pointer; /* Pointer on hover */
+    transition: color 0.2s; /* Smooth transition */
+}
+/* Apply gold color to selected star and all stars before it */
+.star-rating input:checked + label,
+.star-rating input:checked + label ~ label {
+    color: gold; /* Color for selected stars */
+}
+/* Color for hovered stars */
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: gold; /* Color for hovered stars */
+}
+/* Reset color for hover on checked stars */
+.star-rating input:checked:hover ~ label {
+    color: lightgray; /* Reset color for hover on checked stars */
+}
+
+/* ---- Review form (/accounts/profile/<username>/review) ----
+   Each row is its own block, so the browser can't flow the controls side by side
+   on wide screens. Rows stack vertically at every width. */
+.review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 600px;           /* keeps the textarea a readable width on wide screens */
+}
+.review-form-row {
+    width: 100%;
+}
+/* Row 1: "Review <name>" and the stars stay on one line, vertically centered */
+.review-rating-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+}
+.review-rating-row .star-rating {
+    flex-shrink: 0;             /* never squeeze the stars */
+}
+.review-title {
+    margin: 0;
+    min-width: 0;               /* allow a long name to shrink... */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;    /* ...and end in "..." instead of pushing the stars off screen */
+}
+/* Row 2: "Comment:" label sits directly above the textarea */
+.review-form-row > label {
+    display: block;
+    margin-bottom: 4px;
+}
+/* Row 2: textarea fills the row instead of its intrinsic "cols" width */
+.review-form textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+/* Row 3: buttons side by side, never wrapping apart */
+.review-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+}

@@ -1,0 +1,58 @@
+<div class="review-tile">
+    <h3>{{ review.user.username }}</h3>
+    <p>Rating: {% for star in "★★★★★" %}<span class="star-rated {% if forloop.counter <= review.score %} filled{% endif %}">{{ star }}</span>{% endfor %}</p>    <p>{{ review.comment }}</p>
+    <small>{{ review.created_at|date:"F j, Y" }}</small>
+    <div>
+        <strong>
+            <span id="helpful-{{ review.id }}" class="vote-button" data-helpful="true">
+                👍 {{ review.helpful_count }}
+            </span>
+            <span id="unhelpful-{{ review.id }}" class="vote-button" data-helpful="false">
+                👎 {{ review.unhelpful_count }}
+            </span>
+        </strong>
+    </div>
+</div>
+
+
+<script>
+    document.querySelectorAll('.vote-button').forEach(button => {
+        button.addEventListener('click', (event) => {
+            // Prevent the default action
+            event.preventDefault();
+
+            // Check if the button is already processing
+            if (button.dataset.processing === 'true') return;
+
+            // Set processing state
+            button.dataset.processing = 'true';
+
+            const reviewId = button.id.split('-')[1];
+            const isHelpful = button.dataset.helpful === 'true';
+
+            fetch(`{% url 'accounts:vote_helpful' 0 %}`.replace('0', reviewId), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ is_helpful: isHelpful ? 'true' : 'false' })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok.');
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById(`helpful-${reviewId}`).textContent = `👍 ${data.helpful_count}`;
+                document.getElementById(`unhelpful-${reviewId}`).textContent = `👎 ${data.unhelpful_count}`;
+            })
+            .catch(console.error)
+            .finally(() => {
+                // Reset the processing state after handling the response
+                button.dataset.processing = 'false';
+            });
+        });
+    });
+</script>

@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+envs/
+
+# Local data
+*.sqlite3
+images/
+staticfiles/
+
+# AI search feedback log
+ai_outsourced/saved_user_inputs.json*
+ai_outsourced/*.lock
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

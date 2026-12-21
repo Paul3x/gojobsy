@@ -1,0 +1,118 @@
+/* Site-wide styles, loaded by base.html: design tokens and shared components.
+   Class selectors only (no bare form/label/h1 rules), so nothing leaks into other pages.
+   App-specific styles live in each app's static/<app>/css folder. */
+
+
+/* ---- Tokens ---- */
+:root {
+  --gj-primary: #007bff;
+  --gj-primary-dark: #0056b3;
+  --gj-primary-soft: #d0e6ff;
+
+  --gj-text: #333;
+  --gj-muted: #6c757d;
+  --gj-danger: #dc3545;
+
+  --gj-surface: #f9f9f9;
+  --gj-surface-alt: #f8f9fa;
+  --gj-hover: #f0f0f0;
+  --gj-border: #ddd;
+  --gj-input-border: #ced4da;
+
+  --gj-radius: 8px;
+  --gj-radius-sm: 4px;
+  --gj-shadow: 0 0 10px rgba(0, 0, 0, 0.08);
+  --gj-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+
+/* ---- Card ---- */
+.gj-card {
+  padding: 16px 20px;
+  background-color: var(--gj-surface);
+  border-radius: var(--gj-radius);
+  box-shadow: var(--gj-shadow);
+}
+
+
+/* ---- Forms: <form class="gj-card gj-form"> ---- */
+.gj-form { max-width: 720px; }
+.gj-form--narrow { max-width: 420px; margin-left: auto; margin-right: auto; }   /* login, register */
+.gj-form--wide { max-width: none; }                                              /* edit profile */
+
+.gj-form label {
+  display: inline-block;
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+  color: var(--gj-text);
+}
+
+.gj-form input[type="text"],
+.gj-form input[type="email"],
+.gj-form input[type="password"],
+.gj-form input[type="number"],
+.gj-form input[type="tel"],
+.gj-form input[type="url"],
+.gj-form textarea,
+.gj-form select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  color: var(--gj-text);
+  background-color: #fff;
+  border: 1px solid var(--gj-input-border);
+  border-radius: 6px;
+}
+.gj-form textarea { resize: vertical; }
+.gj-form input[readonly] { background-color: #e9ecef; color: var(--gj-muted); cursor: not-allowed; }
+.gj-form input[type="file"] { display: block; margin-top: 0.25rem; }
+.gj-form input[type="radio"],
+.gj-form input[type="checkbox"] { margin-right: 0.35rem; }
+
+.gj-form fieldset legend { font-size: 1.1rem; font-weight: 600; }
+
+.gj-form .helptext { display: block; font-size: 0.85rem; font-style: italic; color: var(--gj-muted); }
+.gj-form .helptext ul { margin-bottom: 0; padding-left: 1.2rem; }
+.gj-form .errorlist { list-style: none; padding: 0; margin: 0.25rem 0; color: var(--gj-danger); font-weight: 500; }
+
+
+/* ---- Tabs (profile pages; showTab() toggles .active-tab) ---- */
+.tabs-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e0e0e0;
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.tab-button {
+  padding: 10px 20px;
+  margin-right: 5px;
+  font-size: 16px;
+  color: #555;
+  background-color: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, border-bottom-color 0.3s ease;
+}
+.tab-button:hover,
+.tab-button.active-tab {
+  color: var(--gj-primary);
+  font-weight: bold;
+  border-bottom-color: var(--gj-primary);
+}
+.tab-button:hover { background-color: #f5f5f5; }
+.tab-content { display: none; padding-top: 10px; }
+@media (max-width: 767.98px) {      /* phones: one scrollable row */
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-button { padding: 10px 12px; margin-right: 0; white-space: nowrap; }
+}
+
+
+/* ---- Small inline forms (navbar Log out) ---- */
+.small-form { display: inline-block; margin: 0; padding: 0; }
+.small-form button { padding: 5px 10px; font-size: 0.9rem; }

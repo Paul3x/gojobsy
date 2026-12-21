@@ -1,0 +1,130 @@
+{% extends 'gojobsy/base.html' %}
+{% load custom_filters %}
+
+{% block page_header %}
+    <h1>{{ job_request.job_type.category.name }} - {{ job_request.job_type.name }} Request</h1>
+    {{ job_request.job_type.category.description }}
+    {{ job_request.job_type.description }}
+
+{% endblock page_header %}
+
+{% block content %}
+
+  <!-- Description Field -->
+  <div class="mb-3">
+      {{ job_request.description }}
+  </div>
+
+  <!-- Specific Dates Field -->
+  {% if dates %}
+    <div class="mb-3">
+        Requested dates:
+        {% for date in dates %}
+        <li>{{ date }}</li>
+        {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Recurring Field -->
+  <div class="mb-3">
+    Recurs: {{ reoccurring }}
+  </div>
+
+  {% if owner_view %}
+    <!-- Address Field -->
+    <div class="mb-3">
+      Report to: {{ job_request.address }}
+    </div>
+  {% elif job_distance %}
+    <div class="mb-3">
+      This job is {{ job_distance|floatformat:1 }} {{ unit }} away from you.
+    </div>
+  {% endif %}
+
+  {% if job_request.can_pick_up %}
+    {% if owner_view %}
+    <div class="mb-3">You have offered to pick up the helper within {{ job_request.can_pick_up_distance }} {{ job_request.distance_unit }}.</div>
+    {% else %}
+    <div class="mb-3">The requester has offered to pick up the helper within {{ job_request.can_pick_up_distance }} {{ job_request.distance_unit }}.</div>
+    {% endif %}
+  {% else %}
+    {% if owner_view %}
+    <div class="mb-3">The helper must report to the address above.</div>
+    {% else %}
+    <div class="mb-3">You must report to the service location{%if job_distance %} ({{ job_distance|floatformat:1 }} {{ unit }} away) {% endif %}.</div>
+    {% endif %}
+  {% endif %}
+
+  {% if job_request.requires_on_job_transportation %}
+    {% if owner_view %}
+    <div class="mb-3">The helper must supply a vehicle for this job.</div>
+    {% else %}
+    <div class="mb-3">You must supply a vehicle for this job.</div>
+    {% endif %}
+  {% endif %}
+    
+  {% if owner_view %}
+    {% for user, distance in interested_users %}
+      <div class="mb-3">{% get_rated_name_tag_link_small user as name_tag %}{{ name_tag|safe }}is interested. 
+        {% if distance is not None %}({{distance|floatformat:0}} {{ unit }} away){% endif %}
+        {% if not user.providerinfo %}
+          <span class="text-muted">No transportation details &mdash;
+            <a href="{% url 'chat:message_user' username=user.username %}">message them to ask</a>.</span>
+        {% else %}
+          {% if user.providerinfo.needs_ride != False %}
+            Needs a ride.
+          {% endif %} 
+          {% if user.providerinfo.can_provide_ride == True %}
+            Can provide transportation in a {{user.providerinfo.vehicle_type}}.
+          {% endif %}
+        {% endif %}
+      </div>
+    {% empty %}
+        <li>No responses to your request</li>
+    {% endfor %}
+  {% else %}
+    <button class="btn {% if is_user_interested %}btn-success{% else %}btn-outline-success{% endif %} toggle-interest"
+            data-job-request-id="{{ job_request.id }}" aria-pressed="{% if is_user_interested %}true{% else %}false{% endif %}">
+        {% if is_user_interested %}<i class="fas fa-star"></i> Interested{% else %}<i class="far fa-star"></i> I'm interested{% endif %}
+    </button>
+  {% endif %}
+
+  <button onclick="goBack()" class="btn btn-primary">Back</button>
+
+  <script>
+    function goBack() {
+        // Replace the current history entry with a fresh request to the previous page
+        window.location.href = document.referrer; // This redirects to the last visited page
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const buttons = document.querySelectorAll('.toggle-interest');
+    
+        buttons.forEach(button => {
+            button.addEventListener('click', function() {
+                const jobRequestId = this.getAttribute('data-job-request-id');
+    
+                fetch(`/services/toggle-interest/${jobRequestId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Show the new state: filled green "Interested", or outlined "I'm interested"
+                    button.classList.toggle('btn-success', data.is_interested);
+                    button.classList.toggle('btn-outline-success', !data.is_interested);
+                    button.setAttribute('aria-pressed', data.is_interested);
+                    button.innerHTML = data.is_interested
+                        ? '<i class="fas fa-star"></i> Interested'
+                        : '<i class="far fa-star"></i> I'm interested';
+                })
+                .catch(error => console.error('Error:', error));
+            });
+        });
+    });
+    </script>
+
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'gojobsy/base.html' %}
+
+{% block page_header %}
+    <h1>{% if not is_edit %}Create{% endif %} {{ job_type.category.name }} - {{ job_type.name }} Request</h1>
+    {{ job_type.category.description }}
+    {{ job_type.description }}
+{% endblock page_header %}
+
+{% block content %}
+<form method="post" class="gj-card gj-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {{ form.errors }}
+  {{ form.transportation_preference.errors }}
+  
+  <!-- Description Field -->
+  <div class="mb-3">
+      {{ form.description.label_tag }}
+      {{ form.description }}
+  </div>
+
+  <!-- Specific Dates Field -->
+  <div class="mb-3">
+      {{ form.job_dates.label_tag }}
+      {{ form.job_dates }}
+  </div>
+
+  <!-- Recurring Field -->
+  <div class="mb-3">
+    {{ form.recurring.label_tag }}
+    {{ form.recurring }}
+  </div>
+
+  <!-- Container for transportation preference section -->
+  <div id="transportation-container" class="border rounded p-3 mb-3">
+      <fieldset>
+          <legend>Transportation Preference</legend>
+
+          <!-- Address Field -->
+          <div class="mb-3">
+            {{ form.address.label_tag }}
+            {{ form.address }}
+          </div>
+
+          <!-- Transportation Preference Radio Buttons -->
+          <div>
+              {{ form.transportation_preference }}
+          </div>
+          
+          <!-- Container for distance field and label -->
+          <div id="distance-container" class="mt-3">
+              {{ form.can_pick_up_distance.label_tag }}
+              {{ form.can_pick_up_distance }}
+          </div>
+
+          <!-- Container for checkbox -->
+          <div id="checkbox-container" class="form-check mt-3">
+            {{ form.requires_on_job_transportation }}
+            <label class="form-check-label" for="{{ form.requires_on_job_transportation.id_for_label }}">{{ form.requires_on_job_transportation.label }}</label>
+          </div>
+      </fieldset>
+  </div>  
+
+  <!-- Include Flatpickr CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+  <!-- Include Flatpickr JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Flatpickr on elements with the 'flatpickr' class
+        flatpickr(".flatpickr", {
+            mode: "multiple", // Allow multiple date selections
+            dateFormat: "Y-m-d", // Date format
+            placeholder: "Select dates..." // Placeholder text
+          }
+        ); // <-- closing parenthesis for flatpickr
+      }
+    ); // <-- closing parenthesis for the function passed to addEventListener
+  </script>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const transportationPreferenceRadios = document.querySelectorAll('input[name="transportation_preference"]');
+      const distanceField = document.querySelector('select[name="can_pick_up_distance"]');
+      const distanceLabel = document.querySelector('label[for="id_can_pick_up_distance"]'); // Adjust for field's ID
+      const checkboxField = document.querySelector('input[name="requires_on_job_transportation"]');
+      const checkboxLabel = document.querySelector('label[for="id_requires_on_job_transportation"]'); // Adjust for field's ID
+      
+      function toggleDistanceField() {
+          const selectedValue = document.querySelector('input[name="transportation_preference"]:checked').value;
+          if (selectedValue === 'can_pick_up') {
+              distanceField.style.display = ''; // Show distance field ('' = back to its normal display)
+              distanceLabel.style.display = ''; // Show distance label
+              distanceField.removeAttribute('disabled'); // Enable distance field
+              checkboxField.checked = false;
+              checkboxField.style.display = 'none';
+              checkboxLabel.style.display = 'none';
+          } else {
+              distanceField.style.display = 'none'; // Hide distance field
+              distanceLabel.style.display = 'none'; // Hide distance label
+              distanceField.setAttribute('disabled', 'disabled'); // Disable distance field
+              // '' restores the normal display. 'inline' collapsed Bootstrap's styled checkbox to an invisible sliver.
+              checkboxField.style.display = ''; // Show checkbox
+              checkboxLabel.style.display = '';
+          }
+      }
+
+        transportationPreferenceRadios.forEach(radio => 
+            radio.addEventListener('change', toggleDistanceField)
+        );
+        
+        // Initial call to set the state on page load
+        toggleDistanceField();
+    });
+  </script>
+  
+  <button type="submit" class="btn btn-primary">{% if is_edit %}Save Changes{% else %}Create{% endif %}</button>
+  <a class="btn btn-secondary btn-med" href="{% url 'services:list_my_requests'  %}">Cancel</a>
+</form>
+{% endblock %}
