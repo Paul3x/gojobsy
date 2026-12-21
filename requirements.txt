@@ -2,15 +2,14 @@
 # pip installs their own dependencies automatically.
 # Install:  python -m pip install -r requirements.txt
 
-Django==5.1.2
-django-bootstrap5==24.3      # {% bootstrap_css %}, {% bootstrap_form %}
-django-countries==7.6.1      # Address.country, search bar country list
-geopy==2.4.1                 # distances, postal code lookup (Nominatim)
-openai==1.52.0               # home page AI search
-httpx==0.27.2                # used by openai; 0.28+ breaks openai 1.52 ("unexpected keyword argument 'proxies'")
-pillow==11.0.0               # profile_image (ImageField)
+Django==5.2.20               # 5.2 LTS, security fixes until April 2028
+django-bootstrap5==26.4      # {% bootstrap_css %}, {% bootstrap_form %}
+django-countries==9.1.0      # Address.country, search bar country list
+geopy==2.5.0                 # distances, postal code lookup (Nominatim)
+openai==3.74.1               # home page AI search
+pillow==13.0.0               # profile_image (ImageField)
 python-dotenv==1.2.4         # loads .env in settings.py
-requests==2.32.3             # OpenCage address lookup, ipinfo.io
+requests==2.34.2             # OpenCage address lookup, ipinfo.io
 
 # Only when DB_ENGINE=mysql (not needed locally with SQLite):
 # mysqlclient
