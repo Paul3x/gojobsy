@@ -1,0 +1,77 @@
+# Runs on every push and pull request: lint, tests on PostgreSQL, and a Docker build.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only access to the repo is all these jobs need
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run still going for the older one
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # A Postgres container next to the job, like the "db" service in docker-compose.yml
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: gojobsy
+          POSTGRES_USER: gojobsy
+          POSTGRES_PASSWORD: ci-only-password   # throwaway database, deleted when the job ends
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gojobsy"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Tests (PostgreSQL)
+        env:
+          DB_ENGINE: postgres
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          DB_NAME: gojobsy
+          DB_USER: gojobsy
+          DB_PASSWORD: ci-only-password
+        run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t gojobsy:ci .
+
+      - name: Image starts and Django loads
+        run: >-
+          docker run --rm
+          -e DJANGO_SECRET_KEY=ci-only-not-a-real-secret-key-0123456789abcdefghij
+          gojobsy:ci python manage.py check --deploy --fail-level ERROR

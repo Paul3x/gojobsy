@@ -3,7 +3,7 @@ import os
 import tempfile
 
 os.environ['DJANGO_SECRET_KEY'] = 'test-only-key-' + 'x' * 50
-os.environ['DB_ENGINE'] = 'sqlite'
+os.environ.setdefault('DB_ENGINE', 'sqlite')  # CI sets DB_ENGINE=postgres (and DB_*) to test on Postgres
 
 from .settings import *  # noqa: E402,F401,F403
 from .settings import STORAGES  # noqa: E402

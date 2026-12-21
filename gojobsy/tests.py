@@ -2,7 +2,7 @@ import json
 from io import StringIO
 from types import SimpleNamespace
 
-import httpx
+import httpx2
 import openai
 import pytest
 from django.core.management import call_command
@@ -177,7 +177,7 @@ def test_query_without_api_key_raises(settings, monkeypatch):
 
 
 def test_query_connection_error_has_friendly_message(openai_client):
-    openai_client.reply = openai.APIConnectionError(request=httpx.Request('POST', 'https://api.openai.com/v1/chat/completions'))
+    openai_client.reply = openai.APIConnectionError(request=httpx2.Request('POST', 'https://api.openai.com/v1/chat/completions'))
 
     with pytest.raises(ai.AIQueryError, match='could not be reached'):
         ai.query('something')
