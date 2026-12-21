@@ -338,7 +338,6 @@ def test_get_job_types_bad_category(client, db):
 
 # --- Job request form ---
 
-@pytest.mark.xfail(strict=True, reason='Bug: the edit form shows dates one per line but reads them back comma separated')
 def test_job_request_form_edit_round_trips_multiple_dates(user, job_type):
     """The edit form must show saved dates the way it reads them back (comma separated)."""
     address = make_address(user)
@@ -352,13 +351,30 @@ def test_job_request_form_edit_round_trips_multiple_dates(user, job_type):
     assert form.cleaned_data['job_dates'] == ['2027-01-03', '2027-01-10']
 
 
-@pytest.mark.xfail(strict=True, reason='Bug: job dates are not validated; a bad date is saved and the request page then crashes')
 def test_job_request_form_rejects_invalid_dates(user):
     address = make_address(user)
 
     form = JobRequestForm(job_request_data(address, job_dates='2027-13-45, tomorrow'), user=user)
 
     assert not form.is_valid()
+    assert '2027-13-45' in form.errors['job_dates'][0]
+
+
+def test_invalid_date_is_not_saved(alice_client, user, job_type):
+    address = make_address(user)
+
+    response = alice_client.post(reverse('services:create_job_request', kwargs={'job_type_id': job_type.id}),
+                                 job_request_data(address, job_dates='tomorrow'))
+
+    assert response.status_code == 200
+    assert not JobRequest.objects.exists()
+
+
+def test_job_dates_accept_line_breaks_and_drop_duplicates(user):
+    form = JobRequestForm(job_request_data(make_address(user), job_dates='2027-01-10\n2027-01-03, 2027-01-10'), user=user)
+
+    assert form.is_valid(), form.errors
+    assert form.cleaned_data['job_dates'] == ['2027-01-03', '2027-01-10']
 
 
 # --- populate_job_types command ---

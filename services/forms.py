@@ -1,3 +1,6 @@
+import datetime
+import re
+
 from django import forms
 from .models import ProviderInfo, JobType, JobRequest, RecurringOption
 
@@ -37,11 +40,8 @@ class JobRequestForm(forms.ModelForm):
             # Only the user's own addresses are valid (rejects other submitted ids).
             self.fields['address'].queryset = user.address_book.all()
             self.fields['address'].empty_label = None
-        if self.instance.job_dates:
-            job_dates = '\n'.join(self.instance.job_dates)
-        else:
-            job_dates=None
-        self.fields['job_dates'].initial = job_dates
+        # Same ", " separator the date picker uses, so an unchanged edit reads back the same dates.
+        self.fields['job_dates'].initial = ', '.join(self.instance.job_dates) if self.instance.job_dates else None
         # Set the default value for transportation preference
         if self.instance.pk:
             # Use the instance's value to set initial value for `can_pick_up`
@@ -61,14 +61,16 @@ class JobRequestForm(forms.ModelForm):
         self.fields['can_pick_up_distance'].choices = [(n, f'{n} {unit}') for n, _ in self.distance_options]
 
     def clean_job_dates(self):
-        """Convert specific dates from textarea to list."""
-        dates = self.cleaned_data['job_dates']
-        dates = [date.strip() for date in dates.split(',') if date.strip()]
-        if dates:
-            dates.sort()
-        if dates == []:
-            return None
-        return dates
+        """'YYYY-MM-DD' dates separated by commas or whitespace -> sorted unique list, or None."""
+        dates = set()
+        for text in re.split(r'[,\s]+', self.cleaned_data['job_dates']):
+            if not text:
+                continue
+            try:
+                dates.add(datetime.date.fromisoformat(text).isoformat())
+            except ValueError:
+                raise forms.ValidationError(f'"{text}" is not a valid date (use YYYY-MM-DD).')
+        return sorted(dates) or None
    
     def clean(self):
         cleaned_data = super().clean()
