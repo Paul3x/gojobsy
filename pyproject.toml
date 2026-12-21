@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "gojobsy_project.settings_test"
+python_files = ["tests.py", "test_*.py"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+# Real errors only for now (undefined names, unused imports, syntax); style rules come with the style pass.
+select = ["F", "E9"]

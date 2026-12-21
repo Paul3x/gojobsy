@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMultiAlternatives
-from django.http import Http404, JsonResponse
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -25,7 +25,7 @@ from .utils import get_reviews, rating_to_stars
 from gojobsy.utils import enable_back_button
 from services.forms import ProviderInfoForm
 from services.models import JobType, ProviderInfo
-from services.utils import get_all_grouped_job_types, get_filtered_grouped_job_types, get_services_provided_by_user
+from services.utils import get_all_grouped_job_types, get_filtered_grouped_job_types
 
 import json
 import logging
@@ -259,7 +259,7 @@ def send_verification_email(request):
         else:
             messages.error(request, "Sorry, we couldn't send the verification email. Please try again later.")
     else:
-        messages.error(request, f'You must wait before sending another verification email.<br>Please check your email for the verfication link.')
+        messages.error(request, 'You must wait before sending another verification email.<br>Please check your email for the verfication link.')
 
     return redirect('accounts:profile', profile_name=user.username)
 

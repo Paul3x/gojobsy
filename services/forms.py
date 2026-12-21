@@ -1,6 +1,5 @@
 from django import forms
-from .models import ProviderInfo, JobType, JobCategory, JobRequest, RecurringOption
-from django.utils.translation import gettext_lazy as _
+from .models import ProviderInfo, JobType, JobRequest, RecurringOption
 
 from locations.utils import distance_unit
 

@@ -18,6 +18,7 @@ A local services marketplace. People post jobs or search for nearby providers; p
 - **AI:** OpenAI API (structured outputs)
 - **Geo:** OpenCage geocoding, Nominatim postal lookup, geopy, django-countries
 - **Database:** SQLite (local) → PostgreSQL
+- **Testing:** pytest, pytest-django, ruff
 
 ### In progress
 
@@ -45,6 +46,14 @@ python -c "from django.core.management.utils import get_random_secret_key as k; 
 ```
 
 Set `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` locally to print emails to the terminal instead of sending them.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest          # test suite (no .env needed; network, email and API keys are disabled)
+ruff check .    # lint
+```
 
 ## Project layout
 
