@@ -13,6 +13,8 @@ requests==2.34.2             # OpenCage address lookup, ipinfo.io
 gunicorn==27.0.1             # production web server (Linux/Docker only; use runserver on Windows)
 whitenoise==6.12.0           # serves static files (CSS/JS) when DEBUG is off
 psycopg[binary]==3.3.10      # PostgreSQL driver (DB_ENGINE=postgres)
+django-storages[s3]==1.14.6  # uploads to S3 when AWS_STORAGE_BUCKET_NAME is set
+boto3==1.45.6                # AWS SDK used by django-storages
 
 # Only when DB_ENGINE=mysql (not needed locally with SQLite):
 # mysqlclient

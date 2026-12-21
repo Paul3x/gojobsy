@@ -30,12 +30,13 @@ def env_required(name):
     return value
 
 
+# An empty variable (e.g. "DJANGO_DEBUG=") counts as not set, so the default applies.
 def env_bool(name, default=False):
-    return os.environ.get(name, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
+    return (os.environ.get(name) or str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def env_list(name, default=''):
-    return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
+    return [item.strip() for item in (os.environ.get(name) or default).split(',') if item.strip()]
 
 
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
@@ -61,7 +62,7 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
     # HSTS: start at 1 hour; raise to 31536000 once HTTPS is confirmed.
-    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '3600'))
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS') or '3600')
     SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
     SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', False)
 
@@ -227,6 +228,21 @@ LOGIN_URL = 'accounts:login'
 
 MEDIA_URL = '/images/'
 MEDIA_ROOT = os.environ.get('MEDIA_ROOT') or BASE_DIR / 'images'
+
+# Uploads go to S3 when a bucket is set. Credentials come from the EC2/ECS role (or AWS_* variables).
+AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME', '')
+if AWS_STORAGE_BUCKET_NAME:
+    STORAGES['default'] = {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': {
+            'bucket_name': AWS_STORAGE_BUCKET_NAME,
+            'region_name': os.environ.get('AWS_S3_REGION_NAME') or None,
+            'custom_domain': os.environ.get('AWS_S3_CUSTOM_DOMAIN') or None,  # e.g. a CloudFront domain later
+            'querystring_auth': False,   # plain public URLs; the bucket allows public reads of these files
+            'file_overwrite': False,     # a new upload with the same name gets a new name
+            'default_acl': None,         # access is set by the bucket policy, not per file
+        },
+    }
 
 
 # Email settings

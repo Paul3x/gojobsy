@@ -58,7 +58,14 @@ docker compose logs -f web                           # follow the app's output
 docker compose down                                  # stop (data stays in volumes)
 ```
 
-The site is at http://localhost:8000. Data lives in two volumes: `gojobsy_pgdata` (database) and `gojobsy-data` (uploads, AI log); create the second once with `docker volume create gojobsy-data`.
+This runs in development mode (`docker-compose.override.yml`: live code, `runserver`). To try the production setup (Gunicorn, `DEBUG=False`, Caddy at http://localhost), create `.env.production` from `.env.production.example` and run:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod-local.yml up -d --build
+docker compose run --rm web python manage.py sync_media   # default avatars (and S3 uploads, with a folder argument)
+```
+
+In development the site is at http://localhost:8000. Data lives in two volumes: `gojobsy_pgdata` (database) and `gojobsy-data` (uploads, AI log); create the second once with `docker volume create gojobsy-data`.
 
 Copy data from a local SQLite database into Postgres:
 

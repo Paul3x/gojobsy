@@ -10,6 +10,11 @@ from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from PIL import Image
+import boto3
+from django.core.files.storage import default_storage
+from django.core.management import call_command
+from moto import mock_aws
+from io import StringIO
 
 from accounts.forms import LOGIN_FAILURES_PER_USER
 from accounts.models import AppUser, ModerationStatus, Rating, RatingHelpful
@@ -398,3 +403,56 @@ def test_vote_helpful_requires_login(client, rating):
 
     assert response.status_code == 302
     assert not RatingHelpful.objects.exists()
+
+
+# --- Media storage: S3 (simulated with moto) and the sync_media command ---
+
+BUCKET = 'gojobsy-test-media'
+
+
+@pytest.fixture
+def s3(settings, monkeypatch):
+    """Point uploads at a simulated S3 bucket, as production does."""
+    for key, value in {'AWS_ACCESS_KEY_ID': 'test', 'AWS_SECRET_ACCESS_KEY': 'test',
+                       'AWS_DEFAULT_REGION': 'us-east-1'}.items():
+        monkeypatch.setenv(key, value)
+    with mock_aws():
+        client = boto3.client('s3', region_name='us-east-1')
+        client.create_bucket(Bucket=BUCKET)
+        settings.STORAGES = {**settings.STORAGES, 'default': {
+            'BACKEND': 'storages.backends.s3.S3Storage',
+            'OPTIONS': {'bucket_name': BUCKET, 'region_name': 'us-east-1', 'querystring_auth': False,
+                        'file_overwrite': False, 'default_acl': None}}}
+        yield client
+
+
+def bucket_keys(client):
+    return sorted(item['Key'] for item in client.list_objects_v2(Bucket=BUCKET).get('Contents', []))
+
+
+def test_profile_image_upload_goes_to_s3(alice_client, user, s3):
+    alice_client.post(reverse('accounts:edit_profile'), profile_data(user, profile_image=image_upload()))
+
+    user.refresh_from_db()
+    assert bucket_keys(s3) == [user.profile_image.name]
+    assert user.profile_image.url == f'https://{BUCKET}.s3.amazonaws.com/{user.profile_image.name}'
+
+
+def test_sync_media_uploads_defaults_and_folder_to_s3(s3, tmp_path):
+    (tmp_path / 'users').mkdir()
+    (tmp_path / 'users' / 'old.png').write_bytes(b'png')
+
+    call_command('sync_media', str(tmp_path), stdout=StringIO())
+    call_command('sync_media', str(tmp_path), stdout=StringIO())  # second run changes nothing
+
+    assert bucket_keys(s3) == ['defaultf_150.jpg', 'defaultm_150.jpg', 'users/old.png']
+
+
+def test_sync_media_to_local_folder_keeps_existing_files(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    (tmp_path / 'defaultm_150.jpg').write_bytes(b'custom')
+
+    call_command('sync_media', stdout=StringIO())
+
+    assert (tmp_path / 'defaultm_150.jpg').read_bytes() == b'custom'
+    assert default_storage.exists('defaultf_150.jpg')

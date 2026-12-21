@@ -1,0 +1,9 @@
+# Try the production setup on this PC: DEBUG off, Gunicorn, Caddy at http://localhost
+#   docker compose -f docker-compose.yml -f docker-compose.prod-local.yml up -d --build
+# Needs .env.production (production-style values; see .env.production.example). Later env files win.
+
+services:
+  web:
+    env_file:
+      - .env
+      - .env.production

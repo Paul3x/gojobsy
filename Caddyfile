@@ -1,0 +1,16 @@
+# Caddy: the public entry point. Gets and renews HTTPS certificates automatically for a real domain.
+# SITE_ADDRESS: "gojobsy.com, www.gojobsy.com" in production; "http://localhost" locally (no certificate).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Uploads, when they are kept in the media volume instead of S3
+	handle_path /images/* {
+		root * /srv/media
+		file_server
+	}
+
+	# Everything else goes to Django (Gunicorn)
+	handle {
+		reverse_proxy web:8000
+	}
+}

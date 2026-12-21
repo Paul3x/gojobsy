@@ -7,6 +7,8 @@ services:
     command: python manage.py runserver 0.0.0.0:8000
     environment:
       DJANGO_DEBUG: "True"
+    ports:
+      - "8000:8000"   # runserver directly at http://localhost:8000
     volumes:
       # Live code from this folder instead of the copy baked into the image
       - .:/app

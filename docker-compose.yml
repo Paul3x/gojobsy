@@ -1,4 +1,5 @@
-# Local stack: Django (web) + PostgreSQL (db).  Start: docker compose up -d   Stop: docker compose down
+# Stack: Caddy (public entry, HTTPS) -> Django/Gunicorn (web) -> PostgreSQL (db).
+# Production: docker compose -f docker-compose.yml up -d   (locally, plain "docker compose up" adds the dev override)
 # ${VAR} values come from .env in this folder.
 
 services:
@@ -30,8 +31,8 @@ services:
       DB_NAME: ${POSTGRES_DB}
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-      - "8000:8000"
+      # Only Caddy can reach web, so trust its "X-Forwarded-Proto: https" header
+      DJANGO_BEHIND_HTTPS_PROXY: "true"
     volumes:
       - appdata:/app/data
     depends_on:
@@ -39,8 +40,32 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data          # certificates: keep them, or Caddy re-requests on every start
+      - caddy_config:/config
+      - type: volume              # only the media folder of appdata, read-only
+        source: appdata
+        target: /srv/media
+        read_only: true
+        volume:
+          subpath: media
+    depends_on:
+      - web
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
   appdata:
     name: gojobsy-data   # the volume from "docker run" (it already holds the media files)
     external: true       # created outside Compose: Compose uses it but never creates or deletes it
