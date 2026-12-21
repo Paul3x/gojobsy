@@ -70,8 +70,23 @@ def test_opening_a_conversation_marks_messages_read(client, user, other_user):
     response = client.get(reverse('chat:conversation', kwargs={'conversation_id': conversation.id}))
 
     assert response.status_code == 200
-    assert [m['message'].text for m in response.context['messages']] == ['Hi Bob']
+    assert [m['message'].text for m in response.context['chat_messages']] == ['Hi Bob']
     assert Message.get_unread_count(other_user) == 0
+
+
+def test_chat_text_is_escaped_and_not_shown_as_an_alert(client, user, other_user):
+    """Chat messages must not reach the page's flash-message alerts, which render unescaped."""
+    client.force_login(user)
+    start_chat(client, 'bob')
+    conversation = Interaction.objects.get()
+    send(client, conversation, '<img src=x onerror=alert(1)>')
+
+    client.force_login(other_user)
+    html = client.get(reverse('chat:conversation', kwargs={'conversation_id': conversation.id})).content.decode()
+
+    assert '<img src=x onerror=alert(1)>' not in html
+    assert '&lt;img src=x onerror=alert(1)&gt;' in html
+    assert 'is_new_sender' not in html
 
 
 def test_outsider_cannot_read_or_post_to_a_conversation(client, user, other_user):

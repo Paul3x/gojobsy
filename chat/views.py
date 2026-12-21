@@ -93,7 +93,7 @@ def conversation(request, conversation_id):
     # process any remaining messages
     processed_messages.extend(__process_messages__(unprocessed_messages))
 
-    context = {'messages': processed_messages, 'other_users': other_users, 'enable_back_button': enable_back_button(request) }
+    context = {'chat_messages': processed_messages, 'other_users': other_users, 'enable_back_button': enable_back_button(request) }
     return render(request, 'chat/conversation.html', context)
 
 @login_required
