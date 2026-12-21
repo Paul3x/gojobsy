@@ -8,6 +8,7 @@
 # Local data: lives in volumes, not in the image
 *.sqlite3
 images/
+backups/
 ai_outsourced/saved_user_inputs.json*
 ai_outsourced/*.lock
 

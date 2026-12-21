@@ -47,6 +47,27 @@ python -c "from django.core.management.utils import get_random_secret_key as k; 
 
 Set `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` locally to print emails to the terminal instead of sending them.
 
+## Running with Docker
+
+Django (Gunicorn) and PostgreSQL in containers. Requires Docker Desktop; set the `POSTGRES_*` values in `.env`.
+
+```bash
+docker compose up -d --build                         # build and start web + db
+docker compose run --rm web python manage.py migrate # create or update tables
+docker compose logs -f web                           # follow the app's output
+docker compose down                                  # stop (data stays in volumes)
+```
+
+The site is at http://localhost:8000. Data lives in two volumes: `gojobsy_pgdata` (database) and `gojobsy-data` (uploads, AI log); create the second once with `docker volume create gojobsy-data`.
+
+Copy data from a local SQLite database into Postgres:
+
+```bash
+PYTHONUTF8=1 python manage.py dumpdata --natural-foreign --natural-primary \
+    -e contenttypes -e auth.permission -e admin.logentry -e sessions -o backups/sqlite-export.json
+docker compose run --rm -v "${PWD}/backups:/backups:ro" web python manage.py loaddata /backups/sqlite-export.json
+```
+
 ## Tests
 
 ```bash

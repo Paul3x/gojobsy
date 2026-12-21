@@ -1,0 +1,46 @@
+# Local stack: Django (web) + PostgreSQL (db).  Start: docker compose up -d   Stop: docker compose down
+# ${VAR} values come from .env in this folder.
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # "ready" only once Postgres accepts connections ($$ = a literal $ for the container's shell)
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build: .
+    image: gojobsy
+    env_file: .env
+    environment:
+      # Override .env: use the db service above instead of SQLite
+      DB_ENGINE: postgres
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "8000:8000"
+    volumes:
+      - appdata:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  appdata:
+    name: gojobsy-data   # the volume from "docker run" (it already holds the media files)
+    external: true       # created outside Compose: Compose uses it but never creates or deletes it

@@ -135,7 +135,20 @@ WSGI_APPLICATION = 'gojobsy_project.wsgi.application'
 
 DB_ENGINE = os.environ.get('DB_ENGINE', 'sqlite').strip().lower()
 
-if DB_ENGINE == 'mysql':
+if DB_ENGINE == 'postgres':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': env_required('DB_NAME'),
+            'USER': env_required('DB_USER'),
+            'PASSWORD': env_required('DB_PASSWORD'),
+            'HOST': env_required('DB_HOST'),
+            'PORT': os.environ.get('DB_PORT', '5432'),
+            'CONN_MAX_AGE': 60,           # reuse a connection for up to 60s instead of reconnecting per request
+            'CONN_HEALTH_CHECKS': True,   # but check it still works before reusing it
+        }
+    }
+elif DB_ENGINE == 'mysql':
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
@@ -154,7 +167,7 @@ elif DB_ENGINE == 'sqlite':
         }
     }
 else:
-    raise ImproperlyConfigured(f"DB_ENGINE must be 'sqlite' or 'mysql', got {DB_ENGINE!r}")
+    raise ImproperlyConfigured(f"DB_ENGINE must be 'sqlite', 'postgres' or 'mysql', got {DB_ENGINE!r}")
 
 
 

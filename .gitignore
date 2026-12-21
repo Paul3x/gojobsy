@@ -11,6 +11,7 @@ envs/
 # Local data
 *.sqlite3
 images/
+backups/
 staticfiles/
 
 # AI search feedback log
