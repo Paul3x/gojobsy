@@ -19,7 +19,7 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.contrib.auth.tokens import default_token_generator
 
 # Local application imports
-from .forms import CustomUserCreationForm, ProfileForm, RatingForm
+from .forms import CustomUserCreationForm, ProfileForm, RatingForm, count_signup
 from .models import AppUser, Rating, RatingHelpful
 from .utils import get_reviews, rating_to_stars 
 from gojobsy.utils import enable_back_button
@@ -203,12 +203,13 @@ def register(request):
     if request.method != 'POST':
         form = CustomUserCreationForm()
     else:
-        form = CustomUserCreationForm(data=request.POST)
+        form = CustomUserCreationForm(data=request.POST, request=request)
         if form.is_valid():
             new_user = form.save(commit=False)
             new_user.email_verified = False
             new_user.save()
-            
+            count_signup(request)
+
             # Log the user in
             user = authenticate(username=new_user.username, password=form.cleaned_data['password1'])
             if user is not None:

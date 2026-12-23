@@ -1,10 +1,13 @@
 #forms.py
+import time
+
 from django import forms
 
 from accounts.models import AppUser
 from .models import Rating
 
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.core import signing
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 
@@ -67,12 +70,65 @@ class ProfileForm(forms.ModelForm):
             'is_pro': forms.CheckboxInput()
         } 
 
+SIGNUP_MIN_SECONDS = 3            # people can't fill the form faster than this; scripts do
+SIGNUP_MAX_AGE = 24 * 60 * 60     # a form older than a day must be reloaded
+SIGNUP_FORM_SALT = 'accounts.signup-form'
+BOT_MESSAGE = 'Sorry, we could not create your account. Please reload the page and try again.'
+SIGNUPS_PER_IP = 5                # accounts one IP can create per window
+SIGNUP_WINDOW_SECONDS = 60 * 60
+
+
+def _signup_key(request):
+    return f'signup:ip:{get_client_ip(request)}'
+
+
+def count_signup(request):
+    """Record an account created from this IP."""
+    key = _signup_key(request)
+    cache.add(key, 0, SIGNUP_WINDOW_SECONDS)
+    try:
+        cache.incr(key)
+    except ValueError:  # window expired
+        cache.set(key, 1, SIGNUP_WINDOW_SECONDS)
+
+
+def signup_form_token():
+    """The time the form was shown, signed so it can't be forged."""
+    return signing.dumps(time.time(), salt=SIGNUP_FORM_SALT)
+
+
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True)
+
+    # Bot traps: "website" is hidden from people (bots fill every field); form_token records when the form was shown.
+    website = forms.CharField(required=False, label='Leave this empty', widget=forms.TextInput(
+        attrs={'autocomplete': 'off', 'tabindex': '-1'}))
+    form_token = forms.CharField(required=False, widget=forms.HiddenInput)
 
     class Meta:
         model = AppUser
         fields = ('username', 'first_name', 'last_name', 'email', 'password1', 'password2')
+
+    def __init__(self, *args, request=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.request = request
+        if not self.is_bound:
+            self.fields['form_token'].initial = signup_form_token()
+
+    def clean(self):
+        if self.cleaned_data.get('website'):
+            raise ValidationError(BOT_MESSAGE, code='bot')
+        try:
+            shown_at = signing.loads(self.cleaned_data.get('form_token') or '', salt=SIGNUP_FORM_SALT,
+                                     max_age=SIGNUP_MAX_AGE)
+        except signing.BadSignature:  # missing, tampered with, or older than a day
+            raise ValidationError(BOT_MESSAGE, code='bot')
+        if time.time() - shown_at < SIGNUP_MIN_SECONDS:
+            raise ValidationError(BOT_MESSAGE, code='bot')
+        if self.request and cache.get(_signup_key(self.request), 0) >= SIGNUPS_PER_IP:
+            raise ValidationError('Too many accounts were created from your network. Please try again in an hour.',
+                                  code='too_many_signups')
+        return super().clean()
 
 class RatingForm(forms.ModelForm):
     class Meta:

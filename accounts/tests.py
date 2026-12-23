@@ -1,4 +1,6 @@
 import json
+import time
+from unittest.mock import patch
 from io import BytesIO
 
 import pytest
@@ -16,7 +18,7 @@ from django.core.management import call_command
 from moto import mock_aws
 from io import StringIO
 
-from accounts.forms import LOGIN_FAILURES_PER_USER
+from accounts.forms import BOT_MESSAGE, LOGIN_FAILURES_PER_USER, SIGNUPS_PER_IP, signup_form_token
 from accounts.models import AppUser, ModerationStatus, Rating, RatingHelpful
 from accounts.utils import rating_to_stars
 from conftest import PASSWORD, make_address, make_user
@@ -27,11 +29,54 @@ pytestmark = pytest.mark.django_db
 
 # --- Registration and email verification ---
 
+def shown_token(seconds_ago=60):
+    """A form token as if the sign-up form had been shown this many seconds ago."""
+    with patch('accounts.forms.time.time', return_value=time.time() - seconds_ago):
+        return signup_form_token()
+
+
 def register(client, username='carol', **overrides):
     data = {'username': username, 'first_name': 'Carol', 'last_name': 'Cook', 'email': f'{username}@example.com',
-            'password1': PASSWORD, 'password2': PASSWORD}
+            'password1': PASSWORD, 'password2': PASSWORD, 'website': '', 'form_token': shown_token()}
     data.update(overrides)
     return client.post(reverse('accounts:register'), data)
+
+
+def test_register_page_includes_a_form_token_and_hidden_trap_field(client):
+    html = client.get(reverse('accounts:register')).content.decode()
+
+    assert 'name="form_token"' in html
+    assert 'name="website"' in html
+    assert 'aria-hidden="true"' in html
+
+
+@pytest.mark.parametrize('overrides', [
+    {'website': 'http://spam.example'},          # honeypot filled in
+    {'form_token': ''},                          # token missing
+    {'form_token': 'tampered:token'},            # token forged
+    {'seconds_ago': 1},                          # submitted too fast
+    {'seconds_ago': 2 * 24 * 60 * 60},           # form older than a day
+])
+def test_register_rejects_bots(client, overrides):
+    if 'seconds_ago' in overrides:
+        overrides = {'form_token': shown_token(overrides['seconds_ago'])}
+    response = register(client, **overrides)
+
+    assert response.status_code == 200
+    assert BOT_MESSAGE in response.content.decode()
+    assert not AppUser.objects.filter(username='carol').exists()
+
+
+def test_register_limits_accounts_per_ip(client):
+    for i in range(SIGNUPS_PER_IP):
+        assert register(client, username=f'user{i}').status_code == 302
+        client.logout()
+
+    response = register(client, username='one-too-many')
+
+    assert response.status_code == 200
+    assert 'Too many accounts' in response.content.decode()
+    assert not AppUser.objects.filter(username='one-too-many').exists()
 
 
 def test_register_creates_user_logs_in_and_sends_verification_email(client):
