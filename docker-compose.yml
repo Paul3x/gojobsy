@@ -21,7 +21,7 @@ services:
 
   web:
     build: .
-    image: gojobsy
+    image: ${APP_IMAGE:-gojobsy}   # on the server: the ECR image, pulled instead of built
     env_file: .env
     environment:
       # Override .env: use the db service above instead of SQLite
@@ -48,6 +48,7 @@ services:
       - "443:443/udp"   # HTTP/3
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+      DEFAULT_SNI: ${DEFAULT_SNI:-localhost}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data          # certificates: keep them, or Caddy re-requests on every start

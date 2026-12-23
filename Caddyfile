@@ -1,5 +1,10 @@
 # Caddy: the public entry point. Gets and renews HTTPS certificates automatically for a real domain.
 # SITE_ADDRESS: "gojobsy.com, www.gojobsy.com" in production; "http://localhost" locally (no certificate).
+{
+	# Certificate to use when a client sends no name (connecting by IP address)
+	default_sni {$DEFAULT_SNI:localhost}
+}
+
 {$SITE_ADDRESS} {
 	encode zstd gzip
 
