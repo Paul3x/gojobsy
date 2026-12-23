@@ -27,3 +27,10 @@ ai_outsourced/*.lock
 .idea/
 .DS_Store
 Thumbs.db
+
+# Terraform (commit .terraform.lock.hcl; never state or variable files)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
