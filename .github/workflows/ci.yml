@@ -53,6 +53,11 @@ jobs:
       - name: Lint
         run: ruff check .
 
+      # Known vulnerabilities in the pinned packages.
+      # Ignored: GHSA-rr9w-vmjp-9cg9 (Pillow ImageMath crash; the app doesn't use ImageMath, no fix released yet)
+      - name: Dependency audit
+        run: pip-audit -r requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
+
       - name: Tests (PostgreSQL)
         env:
           DB_ENGINE: postgres
@@ -77,6 +82,14 @@ jobs:
           docker run --rm
           -e DJANGO_SECRET_KEY=ci-only-not-a-real-secret-key-0123456789abcdefghij
           gojobsy:ci python manage.py check --deploy --fail-level ERROR
+
+      # Fails on HIGH/CRITICAL vulnerabilities in the image (OS and Python packages) that have a fix
+      - name: Scan image (Trivy)
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.77.0 image --quiet --scanners vuln
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+          gojobsy:ci
 
   deploy:
     needs: [test, docker]
@@ -113,7 +126,8 @@ jobs:
 
       - name: Upload the server files
         run: |
-          for f in docker-compose.yml Caddyfile infra/deploy/deploy.sh infra/deploy/server.env; do
+          for f in docker-compose.yml Caddyfile infra/deploy/deploy.sh infra/deploy/server.env \
+                   infra/deploy/docker-compose.override.yml; do
             aws s3 cp "$f" "s3://$DEPLOY_BUCKET/app/$(basename "$f")" --only-show-errors
           done
 

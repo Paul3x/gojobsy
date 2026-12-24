@@ -271,7 +271,10 @@ LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'root': {'handlers': ['console'], 'level': 'WARNING'},
     'loggers': {
+        # Unhandled exceptions (500s) with their traceback; Django only prints these itself when DEBUG is on.
+        'django.request': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
         'ai_outsourced': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
         'accounts': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
         'locations': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},

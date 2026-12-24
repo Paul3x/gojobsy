@@ -26,3 +26,8 @@ variable "github_repo" {
   type        = string
   default     = "Paul3x@184129565/gojobsy@1506116055" # IDs stay fixed even if a name is reused
 }
+
+variable "alert_email" {
+  description = "Where monitoring alerts are emailed. Set it in terraform.tfvars (git-ignored)."
+  type        = string
+}

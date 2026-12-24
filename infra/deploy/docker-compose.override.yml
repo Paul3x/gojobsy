@@ -1,0 +1,17 @@
+# Server only: deploy uploads this next to docker-compose.yml, and Compose merges it in automatically.
+# Sends every container's output to CloudWatch Logs (/gojobsy/app, one stream per container).
+# `docker compose logs` keeps working on the server.
+x-cloudwatch: &cloudwatch
+  driver: awslogs
+  options:
+    awslogs-region: us-east-1
+    awslogs-group: /gojobsy/app
+    tag: "{{.Name}}"
+
+services:
+  web:
+    logging: *cloudwatch
+  db:
+    logging: *cloudwatch
+  caddy:
+    logging: *cloudwatch

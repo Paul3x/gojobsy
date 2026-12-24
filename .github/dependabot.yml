@@ -1,0 +1,26 @@
+# Dependabot opens pull requests when a dependency has an update or a security fix.
+# Each PR runs CI (tests, scans), so an update that breaks something shows up before it is merged.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      python:            # one PR for all minor and patch updates
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker   # the python base image in the Dockerfile
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directories: [/infra/main, /infra/bootstrap]
+    schedule:
+      interval: weekly
