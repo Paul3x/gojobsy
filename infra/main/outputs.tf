@@ -26,3 +26,8 @@ output "ses_dkim_records" {
   value = [for t in aws_sesv2_email_identity.site.dkim_signing_attributes[0].tokens :
   "${t}._domainkey.${var.domain} CNAME ${t}.dkim.amazonses.com"]
 }
+
+output "github_deploy_role_arn" {
+  description = "role-to-assume in .github/workflows/ci.yml"
+  value       = aws_iam_role.github_deploy.arn
+}

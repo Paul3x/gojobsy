@@ -20,3 +20,9 @@ variable "domain" {
   type        = string
   default     = "gojobsy.com"
 }
+
+variable "github_repo" {
+  description = "owner/name of the GitHub repo whose main branch may deploy"
+  type        = string
+  default     = "Paul3x/gojobsy"
+}

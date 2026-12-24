@@ -1,4 +1,5 @@
 # Runs on every push and pull request: lint, tests on PostgreSQL, and a Docker build.
+# A push to main that passes all of them is then deployed to the server.
 name: CI
 
 on:
@@ -10,10 +11,11 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same branch cancels the run still going for the older one
+# A newer push to a pull request cancels the run still going for the older one.
+# Runs on main are never cancelled, so a deploy can't be stopped halfway.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -75,3 +77,66 @@ jobs:
           docker run --rm
           -e DJANGO_SECRET_KEY=ci-only-not-a-real-secret-key-0123456789abcdefghij
           gojobsy:ci python manage.py check --deploy --fail-level ERROR
+
+  deploy:
+    needs: [test, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write   # lets the job get a short-lived AWS login (OIDC) instead of stored keys
+    concurrency:
+      group: deploy-production   # one deploy at a time; a newer one waits
+      cancel-in-progress: false
+    env:
+      AWS_REGION: us-east-1
+      ECR_REGISTRY: 888638371390.dkr.ecr.us-east-1.amazonaws.com
+      IMAGE: 888638371390.dkr.ecr.us-east-1.amazonaws.com/gojobsy
+      DEPLOY_BUCKET: gojobsy-deploy-888638371390
+      INSTANCE_ID: i-090c00a7abdedf0b6
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::888638371390:role/gojobsy-github-deploy
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Build and push the image
+        run: |
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+          TAG="${GITHUB_SHA::7}"
+          docker build -t "$IMAGE:$TAG" -t "$IMAGE:latest" .
+          docker push --quiet "$IMAGE:$TAG"
+          docker push --quiet "$IMAGE:latest"
+
+      - name: Upload the server files
+        run: |
+          for f in docker-compose.yml Caddyfile infra/deploy/deploy.sh infra/deploy/server.env; do
+            aws s3 cp "$f" "s3://$DEPLOY_BUCKET/app/$(basename "$f")" --only-show-errors
+          done
+
+      - name: Deploy on the server
+        run: |
+          COMMAND_ID=$(aws ssm send-command --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript --comment "GitHub deploy ${GITHUB_SHA::7}" \
+            --parameters "commands=[\"aws s3 cp s3://$DEPLOY_BUCKET/app/deploy.sh /opt/gojobsy/deploy.sh --only-show-errors\",\"bash /opt/gojobsy/deploy.sh $DEPLOY_BUCKET\"]" \
+            --query Command.CommandId --output text)
+          for i in $(seq 120); do   # up to 10 minutes
+            STATUS=$(aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$STATUS" in Pending|InProgress|Delayed) sleep 5 ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text
+          echo "Deploy status: $STATUS"
+          test "$STATUS" = Success
+
+      - name: Site responds
+        run: |
+          for i in $(seq 12); do
+            curl -fsS -o /dev/null https://gojobsy.com/ && curl -fsS -o /dev/null https://www.gojobsy.com/ && exit 0
+            sleep 5
+          done
+          echo "gojobsy.com did not respond after the deploy"; exit 1
