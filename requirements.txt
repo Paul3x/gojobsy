@@ -2,7 +2,7 @@
 # pip installs their own dependencies automatically.
 # Install:  python -m pip install -r requirements.txt
 
-Django==5.2.20               # 5.2 LTS, security fixes until April 2028
+Django==6.1.4               # 5.2 LTS, security fixes until April 2028
 django-bootstrap5==26.4      # {% bootstrap_css %}, {% bootstrap_form %}
 django-countries==9.1.0      # Address.country, search bar country list
 geopy==2.5.0                 # distances, postal code lookup (Nominatim)
