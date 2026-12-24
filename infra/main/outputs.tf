@@ -20,3 +20,9 @@ output "ecr_repository_url" {
 output "deploy_bucket" {
   value = aws_s3_bucket.deploy.bucket
 }
+
+output "ses_dkim_records" {
+  description = "Add these CNAME records at the DNS host so SES can send as the domain"
+  value = [for t in aws_sesv2_email_identity.site.dkim_signing_attributes[0].tokens :
+  "${t}._domainkey.${var.domain} CNAME ${t}.dkim.amazonses.com"]
+}

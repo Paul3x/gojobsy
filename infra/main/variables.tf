@@ -14,3 +14,9 @@ variable "data_volume_gb" {
   type        = number
   default     = 10
 }
+
+variable "domain" {
+  description = "The site's domain, used to send email through SES"
+  type        = string
+  default     = "gojobsy.com"
+}

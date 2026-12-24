@@ -187,7 +187,7 @@ def __send_verification_email(request, user):
     email = EmailMultiAlternatives(
         subject,
         plain_message,
-        'no_reply@GoJobsy.com',  # From email
+        None,  # From: DEFAULT_FROM_EMAIL
         [user.email],  # To email
     )
     email.attach_alternative(html_message, "text/html")  # Attach HTML version

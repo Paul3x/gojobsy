@@ -16,6 +16,8 @@ import boto3
 from django.core.files.storage import default_storage
 from django.core.management import call_command
 from moto import mock_aws
+from moto.core import DEFAULT_ACCOUNT_ID
+from moto.ses.models import ses_backends
 from io import StringIO
 
 from accounts.forms import BOT_MESSAGE, LOGIN_FAILURES_PER_USER, SIGNUPS_PER_IP, signup_form_token
@@ -113,6 +115,24 @@ def test_register_still_succeeds_when_email_cannot_be_sent(client, settings):
 
     assert response.status_code == 302
     assert AppUser.objects.filter(username='carol').exists()
+
+
+def test_register_sends_verification_email_through_ses(client, settings, monkeypatch):
+    for key, value in {'AWS_ACCESS_KEY_ID': 'test', 'AWS_SECRET_ACCESS_KEY': 'test',
+                       'AWS_DEFAULT_REGION': 'us-east-1'}.items():
+        monkeypatch.setenv(key, value)
+    settings.EMAIL_BACKEND = 'django_ses.SESBackend'
+    with mock_aws():
+        ses = boto3.client('ses', region_name='us-east-1')
+        ses.verify_domain_identity(Domain='gojobsy.com')
+
+        response = register(client)
+
+        assert response.status_code == 302
+        sent = ses_backends[DEFAULT_ACCOUNT_ID]['us-east-1'].sent_messages
+        assert len(sent) == 1
+        assert 'From: no_reply@gojobsy.com' in sent[0].raw_data
+    assert not [m for m in response.wsgi_request._messages if 'verification email' in str(m)]
 
 
 def verify_url(user, token=None):
