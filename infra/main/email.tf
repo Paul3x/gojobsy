@@ -9,10 +9,17 @@ resource "aws_iam_role_policy" "send_email" {
   role = aws_iam_role.server.id
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = ["ses:SendEmail", "ses:SendRawEmail"]
-      Resource = aws_sesv2_email_identity.site.arn
-    }]
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["ses:SendEmail", "ses:SendRawEmail"]
+        Resource = aws_sesv2_email_identity.site.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = "ses:GetSendQuota" # django-ses checks the sending rate before each send
+        Resource = "*"                # this action can't be limited to one identity
+      },
+    ]
   })
 }
