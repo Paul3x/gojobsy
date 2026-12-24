@@ -22,7 +22,7 @@ variable "domain" {
 }
 
 variable "github_repo" {
-  description = "owner/name of the GitHub repo whose main branch may deploy"
+  description = "The GitHub repo whose main branch may deploy, as GitHub's token names it: owner@owner-id/name@repo-id"
   type        = string
-  default     = "Paul3x/gojobsy"
+  default     = "Paul3x@184129565/gojobsy@1506116055" # IDs stay fixed even if a name is reused
 }
