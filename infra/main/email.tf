@@ -23,3 +23,9 @@ resource "aws_iam_role_policy" "send_email" {
     ]
   })
 }
+
+# Bounces and spam complaints: SES adds the address to the account's suppression list and stops sending to it.
+# (On by default for new accounts; kept here so it can't be switched off unnoticed.)
+resource "aws_sesv2_account_suppression_attributes" "this" {
+  suppressed_reasons = ["BOUNCE", "COMPLAINT"]
+}
