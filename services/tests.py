@@ -145,6 +145,15 @@ def test_other_user_sees_distance_and_interest(client, other_user, job_request):
     assert response.context['job_distance'] is not None
 
 
+@pytest.mark.parametrize('as_owner, fallback', [(True, 'list_my_requests'), (False, 'list_job_requests')])
+def test_back_button_falls_back_to_list(client, user, other_user, job_request, as_owner, fallback):
+    client.force_login(user if as_owner else other_user)
+
+    response = client.get(reverse('services:view_job_request', kwargs={'job_request_id': job_request.id}))
+
+    assert f'window.location.href = "{reverse(f"services:{fallback}")}"' in response.content.decode()
+
+
 # --- Finding job requests ---
 
 def search(client, job_type, **params):

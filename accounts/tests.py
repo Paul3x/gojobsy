@@ -196,6 +196,16 @@ def test_login_and_logout(client, user):
     assert '_auth_user_id' not in client.session
 
 
+def test_login_returns_to_the_page_that_asked_for_it(client, user):
+    target = reverse('services:list_my_requests')
+    page = client.get(reverse('accounts:login'), {'next': target})
+    assert f'name="next" value="{target}"' in page.content.decode()
+
+    response = client.post(reverse('accounts:login'), {'username': 'alice', 'password': PASSWORD, 'next': target})
+
+    assert response.url == target
+
+
 def test_login_wrong_password(client, user):
     response = login(client, password='wrong')
 

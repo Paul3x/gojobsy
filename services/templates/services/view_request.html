@@ -93,8 +93,14 @@
 
   <script>
     function goBack() {
-        // Replace the current history entry with a fresh request to the previous page
-        window.location.href = document.referrer; // This redirects to the last visited page
+        // Reload the previous page so it shows any interest change; with no
+        // same-site referrer (opened from a link or bookmark), go to the list instead.
+        const ref = document.referrer;
+        if (ref && new URL(ref).origin === window.location.origin && ref !== window.location.href) {
+            window.location.href = ref;
+        } else {
+            window.location.href = "{% if owner_view %}{% url 'services:list_my_requests' %}{% else %}{% url 'services:list_job_requests' %}{% endif %}";
+        }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -119,7 +125,7 @@
                     button.setAttribute('aria-pressed', data.is_interested);
                     button.innerHTML = data.is_interested
                         ? '<i class="fas fa-star"></i> Interested'
-                        : '<i class="far fa-star"></i> I'm interested';
+                        : '<i class="far fa-star"></i> I\'m interested';
                 })
                 .catch(error => console.error('Error:', error));
             });
