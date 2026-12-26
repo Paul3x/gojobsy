@@ -1,4 +1,4 @@
-# Weekly snapshots of the data disk (database, certificates, AI log), each kept 30 days.
+# Weekly snapshots of the data disk (database, certificates, AI log), the last 5 kept (about a month).
 # Data changes slowly, so a week between copies loses little, and 30 days is a long window to notice a problem.
 # A snapshot is a point-in-time copy of the whole disk that AWS stores in S3 (other data centers
 # included). To restore: create a volume from a snapshot and attach it in place of the old one.
@@ -21,7 +21,7 @@ resource "aws_iam_role_policy_attachment" "dlm" {
 }
 
 resource "aws_dlm_lifecycle_policy" "data_disk" {
-  description        = "gojobsy data disk weekly snapshots kept 30 days"
+  description        = "gojobsy data disk weekly snapshots keep 5"
   execution_role_arn = aws_iam_role.dlm.arn
   state              = "ENABLED"
 
@@ -35,8 +35,7 @@ resource "aws_dlm_lifecycle_policy" "data_disk" {
         cron_expression = "cron(0 8 ? * SUN *)" # Sundays 08:00 UTC: 3-4am US Eastern, when the site is quiet
       }
       retain_rule {
-        interval      = 30
-        interval_unit = "DAYS"
+        count = 5 # 5 weekly copies: 4-5 weeks back (AWS can't switch an existing policy to keep-by-age)
       }
       copy_tags = true
     }
