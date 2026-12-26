@@ -1,0 +1,14 @@
+{
+  "agent": { "metrics_collection_interval": 300 },
+  "metrics": {
+    "namespace": "GoJobsy",
+    "aggregation_dimensions": [["path"]],
+    "metrics_collected": {
+      "disk": {
+        "measurement": ["used_percent"],
+        "resources": ["/", "/data"],
+        "drop_device": true
+      }
+    }
+  }
+}

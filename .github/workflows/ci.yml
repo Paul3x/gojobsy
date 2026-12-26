@@ -127,7 +127,7 @@ jobs:
       - name: Upload the server files
         run: |
           for f in docker-compose.yml Caddyfile infra/deploy/deploy.sh infra/deploy/server.env \
-                   infra/deploy/docker-compose.override.yml; do
+                   infra/deploy/docker-compose.override.yml infra/deploy/cloudwatch-agent.json; do
             aws s3 cp "$f" "s3://$DEPLOY_BUCKET/app/$(basename "$f")" --only-show-errors
           done
 

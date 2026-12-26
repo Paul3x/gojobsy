@@ -104,3 +104,28 @@ resource "aws_cloudwatch_metric_alarm" "server_status" {
   threshold           = 1
   alarm_actions       = [aws_sns_topic.alerts.arn]
 }
+
+# --- Disk space: the CloudWatch agent on the server reports how full / and /data are ---
+# (installed and configured by deploy.sh from infra/deploy/cloudwatch-agent.json)
+
+resource "aws_iam_role_policy_attachment" "cloudwatch_agent" {
+  role       = aws_iam_role.server.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+}
+
+resource "aws_cloudwatch_metric_alarm" "disk_full" {
+  for_each            = { root = "/", data = "/data" }
+  alarm_name          = "gojobsy-disk-full-${each.key}"
+  alarm_description   = "Disk ${each.value} on the server is over 80% full"
+  namespace           = "GoJobsy"
+  metric_name         = "disk_used_percent"
+  dimensions          = { path = each.value }
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 2
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = 80
+  treat_missing_data  = "breaching" # no data means the agent stopped: worth an email too
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+}

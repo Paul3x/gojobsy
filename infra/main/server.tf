@@ -37,7 +37,7 @@ resource "aws_ebs_volume" "data" {
   size              = var.data_volume_gb
   type              = "gp3"
   encrypted         = true
-  tags              = { Name = "gojobsy-data" }
+  tags              = { Name = "gojobsy-data", Snapshot = "daily" } # picked up by backups.tf
 
   lifecycle {
     prevent_destroy = true

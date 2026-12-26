@@ -17,6 +17,11 @@ umask 077
 mv .env.new .env
 umask 022
 
+# Disk-space reporting for the CloudWatch alarms: install the agent once, reload its config each deploy
+CWA=/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl
+[ -x "$CWA" ] || dnf install -y -q amazon-cloudwatch-agent
+"$CWA" -a fetch-config -m ec2 -s -c file:/opt/gojobsy/cloudwatch-agent.json >/dev/null
+
 # Upload volume (holds the AI log; uploads themselves are in S3)
 docker volume inspect gojobsy-data >/dev/null 2>&1 || docker volume create gojobsy-data
 APP_IMAGE=$(grep '^APP_IMAGE=' .env | cut -d= -f2-)
