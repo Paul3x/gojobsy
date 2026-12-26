@@ -14,8 +14,10 @@ class AppUserAdmin(UserAdmin):
         ('GoJobsy', {'fields': ('is_pro', 'email_verified', 'last_verification_email_sent',
                                 'profile_image', 'intro', 'phone_number', 'address', 'address_book')}),
     )
-    list_display = ('username', 'email', 'first_name', 'last_name', 'is_pro', 'email_verified', 'is_active')
-    list_filter = UserAdmin.list_filter + ('is_pro', 'email_verified')
+    list_display = ('username', 'email', 'first_name', 'last_name', 'is_pro', 'email_verified', 'is_active',
+                    'date_joined', 'last_login')
+    list_filter = UserAdmin.list_filter + ('is_pro', 'email_verified', 'date_joined')
+    ordering = ('-date_joined',)  # newest accounts first
     filter_horizontal = UserAdmin.filter_horizontal + ('address_book',)
 
 

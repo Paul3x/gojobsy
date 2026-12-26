@@ -521,3 +521,15 @@ def test_sync_media_to_local_folder_keeps_existing_files(settings, tmp_path):
 
     assert (tmp_path / 'defaultm_150.jpg').read_bytes() == b'custom'
     assert default_storage.exists('defaultf_150.jpg')
+
+
+def test_admin_user_list_shows_join_date_newest_first(client):
+    admin = make_user('boss', is_staff=True, is_superuser=True)
+    make_user('first_signup', date_joined=timezone.now() - timezone.timedelta(days=30))
+    make_user('latest_signup', date_joined=timezone.now())
+    client.force_login(admin)
+
+    html = client.get(reverse('admin:accounts_appuser_changelist')).content.decode()
+
+    assert 'Date joined' in html and 'Last login' in html
+    assert html.index('>latest_signup<') < html.index('>first_signup<')
