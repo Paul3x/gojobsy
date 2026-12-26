@@ -34,4 +34,5 @@ urlpatterns = [
     path('verify/send/', views.send_verification_email, name='send_verification_email'),
     path('profile/<str:profile_name>/review', views.edit_review, name='edit_review'),
     path('vote_helpful/<int:review_id>/', views.vote_helpful, name='vote_helpful'),
+    path('unsubscribe/<str:token>/', views.unsubscribe, name='unsubscribe'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

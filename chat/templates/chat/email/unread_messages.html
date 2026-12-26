@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Unread messages</title>
+</head>
+<body>
+    <p>Hi {{ user.first_name|default:user.username }},</p>
+    <p>You have {{ unread }} unread message{{ unread|pluralize }} on GoJobsy.</p>
+    <p><a href="{{ inbox_link }}" target="_blank">Read your messages</a></p>
+    <p>Or paste this into your browser: {{ inbox_link }}</p>
+    <p style="font-size: small; color: #666;">
+        Don't want these emails? <a href="{{ unsubscribe_link }}">Unsubscribe</a>,
+        or turn them off on your profile's edit page.
+    </p>
+</body>
+</html>

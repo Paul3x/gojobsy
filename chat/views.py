@@ -6,10 +6,12 @@ from django.http import Http404
 from .models import Interaction, Message
 from accounts.models import AppUser
 from gojobsy.utils import enable_back_button
+from .notifications import inbox_visited, message_received
 
 @login_required
 def conversations(request):
     """Show all conversations."""
+    inbox_visited(request.user)
     conversations = Interaction.objects.filter(participants=request.user).order_by('-last_updated')
     conversation_data = []
     for conversation in conversations:
@@ -42,6 +44,7 @@ def conversation(request, conversation_id):
     # Ensure the conversation is associated with the current user.
     if not conversation.has_participant(request.user):
         raise Http404("You are not a participant in this conversation.")
+    inbox_visited(request.user)
 
     # Get the other people in the conversation
     participants = conversation.participants.all()
@@ -62,6 +65,7 @@ def conversation(request, conversation_id):
             )
             for user in other_users:
                 message.mark_as_unread(user)
+            message_received([user.pk for user in other_users])
 
         return redirect('chat:conversation', conversation_id=conversation_id)
 

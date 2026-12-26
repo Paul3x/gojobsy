@@ -1,0 +1,18 @@
+{% extends 'gojobsy/base.html' %}
+
+{% block page_header %}
+  <h2 class="text-center">Unread-message emails</h2>
+{% endblock page_header %}
+
+{% block content %}
+  <div class="gj-card gj-form gj-form--narrow">
+    {% if done %}
+      <p>You won't get emails about unread messages any more. You can turn them back on when you edit your profile.</p>
+    {% else %}
+      <p>Stop emailing me when I have unread messages?</p>
+      <form method="post">
+        <button type="submit" class="btn btn-primary">Unsubscribe</button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock content %}

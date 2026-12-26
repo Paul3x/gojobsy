@@ -5,10 +5,11 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMultiAlternatives
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
@@ -23,6 +24,7 @@ from .forms import CustomUserCreationForm, ProfileForm, RatingForm, count_signup
 from .models import AppUser, Rating, RatingHelpful
 from .utils import get_reviews, rating_to_stars 
 from gojobsy.utils import enable_back_button
+from chat.notifications import user_from_unsubscribe_token
 from services.forms import ProviderInfoForm
 from services.models import JobType, ProviderInfo
 from services.utils import get_all_grouped_job_types, get_filtered_grouped_job_types
@@ -325,3 +327,13 @@ def vote_helpful(request, review_id):
         'unhelpful_count': down_votes,
     })
 
+
+@csrf_exempt  # the signed link is the authorization; mail apps' one-click unsubscribe posts without a CSRF token
+def unsubscribe(request, token):
+    """Turn off unread-message emails from the link in one. GET asks first, so link scanners don't unsubscribe."""
+    user = user_from_unsubscribe_token(token)
+    if user is None:
+        raise Http404('Invalid unsubscribe link.')
+    if request.method == 'POST':
+        AppUser.objects.filter(pk=user.pk).update(receive_notifications=False)
+    return render(request, 'registration/unsubscribe.html', {'done': request.method == 'POST'})

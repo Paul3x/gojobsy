@@ -253,6 +253,8 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'no_reply@gojobsy.com')
+# For links in emails sent outside a request (chat/notifications.py)
+SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000').rstrip('/')
 # Production uses SES (EMAIL_BACKEND=django_ses.SESBackend); it signs in with the server's AWS role, no password.
 AWS_SES_REGION_NAME = os.environ.get('AWS_SES_REGION_NAME', 'us-east-1')
 AWS_SES_REGION_ENDPOINT = f'email.{AWS_SES_REGION_NAME}.amazonaws.com'

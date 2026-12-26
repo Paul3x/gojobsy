@@ -1,0 +1,10 @@
+# Emails people about unread messages; started by gojobsy-notify.timer (installed by deploy.sh)
+[Unit]
+Description=GoJobsy unread-message emails
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/gojobsy
+ExecStart=/usr/bin/docker compose exec -T web python manage.py notify_unread

@@ -50,7 +50,7 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = AppUser
-        fields = ['is_pro', 'profile_image', 'first_name', 'last_name', 'phone_number', 'intro', 'email']
+        fields = ['is_pro', 'profile_image', 'first_name', 'last_name', 'phone_number', 'intro', 'email', 'receive_notifications']
         labels = {
             'first_name': 'First', 
             'last_name': 'Last', 
@@ -58,7 +58,8 @@ class ProfileForm(forms.ModelForm):
             'profile_image': 'Profile image', 
             'intro': 'Introduction', 
             'email': 'Email',
-            'is_pro': 'I am a service provider'
+            'is_pro': 'I am a service provider',
+            'receive_notifications': 'Email me when I have unread messages',
         }
         widgets = {
             'profile_image': forms.FileInput(),

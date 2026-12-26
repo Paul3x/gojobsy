@@ -26,6 +26,11 @@ class AppUser(AbstractUser):
 
     is_pro = models.BooleanField(default=False)
 
+    # Unread-message emails (chat/notifications.py)
+    receive_notifications = models.BooleanField(default=True)
+    notification_due = models.DateTimeField(null=True, blank=True, db_index=True)
+    last_notified = models.DateTimeField(null=True, blank=True)
+
     def average_rating(self):
         """Average published rating to 1 decimal place (0 if none)."""
         avg = self.ratings_received.filter(status=ModerationStatus.PUBLISHED).aggregate(avg=Avg('score'))['avg']
