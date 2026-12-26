@@ -31,3 +31,8 @@ output "github_deploy_role_arn" {
   description = "role-to-assume in .github/workflows/ci.yml"
   value       = aws_iam_role.github_deploy.arn
 }
+
+output "name_servers" {
+  description = "Set these as the domain's name servers at the registrar"
+  value       = aws_route53_zone.site.name_servers
+}
