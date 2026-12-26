@@ -86,7 +86,7 @@
                 {{ pi_form.can_provide_ride }}
                 {{ pi_form.can_provide_ride.errors }}
             </div>
-            <div>
+            <div id="vehicle-type-row">
                 <label for="id_vehicle_type">{{ pi_form.vehicle_type.label }}</label>
                 {{ pi_form.vehicle_type }}
                 {{ pi_form.vehicle_type.errors }}
@@ -241,20 +241,20 @@
     const canProvideRideCheckbox = document.getElementById("id_can_provide_ride");
     const vehicleTypeField = document.getElementById("id_vehicle_type");
 
+    const vehicleTypeRow = document.getElementById("vehicle-type-row");
+
+    // Needing a ride rules out providing one; the vehicle type only shows for those who can provide one.
     function toggleTransportationFields() {
       if (needsRideCheckbox.checked) {
-        canProvideRideCheckbox.checked = false; // Uncheck if needs ride is checked
-        canProvideRideCheckbox.disabled = true; // Disable "Can Provide Ride"
-        vehicleTypeField.value = ""; // Clear vehicle type
-        vehicleTypeField.disabled = true; // Disable vehicle type
-      } else if (!canProvideRideCheckbox.checked) {
-        canProvideRideCheckbox.disabled = false; // Enable if not needing a ride
-        vehicleTypeField.value = ""; // Clear vehicle type
-        vehicleTypeField.disabled = true; // Disable vehicle type
-      } else {
-        canProvideRideCheckbox.disabled = false; // Enable if not needing a ride
-        vehicleTypeField.disabled = false; // Enable vehicle type
+        canProvideRideCheckbox.checked = false;
       }
+      canProvideRideCheckbox.disabled = needsRideCheckbox.checked;
+      const canProvide = canProvideRideCheckbox.checked;
+      if (!canProvide) {
+        vehicleTypeField.value = "";
+      }
+      vehicleTypeField.disabled = !canProvide;
+      vehicleTypeRow.style.display = canProvide ? "" : "none";
     }
 
     // Initial setup

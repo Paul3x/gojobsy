@@ -71,6 +71,17 @@
 .gj-form input[type="file"] { display: block; margin-top: 0.25rem; }
 .gj-form input[type="radio"],
 .gj-form input[type="checkbox"] { margin-right: 0.35rem; }
+.gj-form input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--bs-primary); cursor: pointer; }
+.gj-form select:disabled { background-color: #e9ecef; color: var(--gj-muted); cursor: not-allowed; }
+
+/* A Django label + checkbox pair (as_div): box first, on one line with its label */
+.gj-form div:not(.form-check):has(> input[type="checkbox"]) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; margin: 0.6rem 0;
+}
+.gj-form div:not(.form-check):has(> input[type="checkbox"]) > input[type="checkbox"] { order: -1; margin: 0; }
+.gj-form div:not(.form-check):has(> input[type="checkbox"]) > label { margin: 0; cursor: pointer; }
+.gj-form div:not(.form-check):has(> input[type="checkbox"]) > .errorlist { flex-basis: 100%; }
+.gj-form div:has(> input[type="checkbox"]:disabled) > * { opacity: 0.5; cursor: not-allowed; }
 
 .gj-form fieldset legend { font-size: 1.1rem; font-weight: 600; }
 
