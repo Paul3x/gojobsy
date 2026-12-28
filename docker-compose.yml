@@ -51,6 +51,7 @@ services:
       DEFAULT_SNI: ${DEFAULT_SNI:-localhost}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./maintenance.html:/srv/maintenance/maintenance.html:ro
       - caddy_data:/data          # certificates: keep them, or Caddy re-requests on every start
       - caddy_config:/config
       - type: volume              # only the media folder of appdata, read-only

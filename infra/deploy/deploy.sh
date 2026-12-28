@@ -29,8 +29,13 @@ APP_IMAGE=$(grep '^APP_IMAGE=' .env | cut -d= -f2-)
 docker compose pull --quiet
 docker run --rm --user root -v gojobsy-data:/app/data "$APP_IMAGE" \
   sh -c 'mkdir -p /app/data/media && chown -R appuser:appuser /app/data'
+# Pending migrations: stop the app first, so no code runs against a half-changed schema.
+# Caddy shows maintenance.html meanwhile. A failed migration stops the deploy with the app down.
+if ! docker compose run --rm web python manage.py migrate --check >/dev/null 2>&1; then
+  docker compose stop web
+  docker compose run --rm web python manage.py migrate --noinput
+fi
 docker compose up -d --no-build --remove-orphans
-docker compose run --rm --no-deps web python manage.py migrate --noinput
 
 # Unread-message emails every 15 minutes (journalctl -u gojobsy-notify shows each run)
 cp gojobsy-notify.service gojobsy-notify.timer /etc/systemd/system/

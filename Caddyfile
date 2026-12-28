@@ -18,4 +18,15 @@
 	handle {
 		reverse_proxy web:8000
 	}
+
+	# Django is down (e.g. stopped during a deploy's migration): show a "back in a minute" page
+	handle_errors 502 503 504 {
+		root * /srv/maintenance
+		rewrite * /maintenance.html
+		header Cache-Control no-store
+		header Retry-After 30
+		file_server {
+			status 503
+		}
+	}
 }
