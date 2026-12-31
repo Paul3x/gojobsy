@@ -1,5 +1,5 @@
 # Base image: Debian Linux with Python 3.12 already installed
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # Python and pip behaviour inside the container
 ENV PYTHONDONTWRITEBYTECODE=1 \
