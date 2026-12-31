@@ -6,15 +6,15 @@ Django==5.2.20               # 5.2 LTS, security fixes until April 2028
 django-bootstrap5==26.4      # {% bootstrap_css %}, {% bootstrap_form %}
 django-countries==9.1.0      # Address.country, search bar country list
 geopy==2.5.0                 # distances, postal code lookup (Nominatim)
-openai==3.74.1               # home page AI search
+openai==3.76.1               # home page AI search
 pillow==13.0.0               # profile_image (ImageField)
-python-dotenv==1.2.4         # loads .env in settings.py
+python-dotenv==1.2.5         # loads .env in settings.py
 requests==2.34.2             # OpenCage address lookup, ipinfo.io
 gunicorn==27.0.1             # production web server (Linux/Docker only; use runserver on Windows)
 whitenoise==6.12.0           # serves static files (CSS/JS) when DEBUG is off
-psycopg[binary]==3.3.10      # PostgreSQL driver (DB_ENGINE=postgres)
+psycopg[binary]==3.3.11      # PostgreSQL driver (DB_ENGINE=postgres)
 django-storages[s3]==1.14.6  # uploads to S3 when AWS_STORAGE_BUCKET_NAME is set
-boto3==1.45.6                # AWS SDK used by django-storages and django-ses
+boto3==1.45.8                # AWS SDK used by django-storages and django-ses
 django-ses==4.11.1           # sends email through Amazon SES when EMAIL_BACKEND=django_ses.SESBackend
 
 # Only when DB_ENGINE=mysql (not needed locally with SQLite):
